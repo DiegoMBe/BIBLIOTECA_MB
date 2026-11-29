@@ -34,8 +34,8 @@ desktop.ini
 Thumbs.db
 
 # AI Files
-AGENTS.md
 docs/
+.claude/
 
 # Variables de entorno (credenciales back y front)
 .env
