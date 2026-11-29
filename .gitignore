@@ -36,3 +36,11 @@ Thumbs.db
 # AI Files
 AGENTS.md
 docs/
+
+# Variables de entorno (credenciales back y front)
+.env
+.env.*
+!.env.example
+
+# Apuntes personales (pueden contener credenciales)
+_apuntes/
