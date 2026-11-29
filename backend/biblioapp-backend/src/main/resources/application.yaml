@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: biblioapp-backend
+
+  config:
+    import: optional:file:.env[.properties] # Lee las credenciales del archivo .env (no se sube a git)
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    database: postgresql
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+      #update: crea tablas y columnas que falten. Nunca borra tablas ni columnas, ni cambia tipos de datos
+      #create: al iniciar borra las tablas de las entidades y las vuelve a crear (se pierden los datos)
+      #create-drop: igual que create, pero además borra las tablas al detener la aplicación (nunca en producción)
+      #create-only: solo crea el esquema, sin borrar nada antes
+      #validate: compara las entidades con la BD sin modificar nada; si no coinciden, la app no arranca (recomendado en producción)
+      #none: Hibernate no hace nada con el esquema
+
+server:
+  port: 9696
