@@ -55,3 +55,4 @@ Crear, renombrar, borrar o modificar una skill **no** requiere tocar este archiv
 - Carpetas sensibles que nunca se suben: `_apuntes/`.
 - Hay tres `.gitignore` con roles distintos: el global en la raíz (debe cubrir por sí solo lo sensible de back y front), el del backend y el del frontend.
 - Credenciales: en un `.env` por subproyecto (nunca se sube); `.env.example` se sube solo con valores ficticios.
+- Privacidad: en archivos versionados no escribir rutas absolutas de la máquina (`<unidad>:\…`, `C:\Users\<usuario>\…`, `/home/<usuario>/…`). Usar rutas relativas a la raíz del repo o `~`. Los logs de depuración (`*.log`, `.pnpm-debug.log`, etc.) nunca se suben.

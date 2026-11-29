@@ -1,36 +1,16 @@
-HELP.md
+# .gitignore del backend (Spring Boot / Maven): solo lo propio de este stack.
+# Credenciales (.env), logs y carpetas de IDE ya los cubre el .gitignore de la raíz.
+
+# Build de Maven
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Generado por Spring Initializr
+HELP.md
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# IntelliJ IDEA (archivos de módulo)
 *.iml
+*.iws
 *.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-### Variables de entorno (credenciales) ###
-.env

@@ -1,46 +1,35 @@
-# Eclipse workspace
-.metadata/
+# .gitignore global (raíz): solo lo sensible o transversal.
+# Protege por sí solo a backend y frontend. Lo propio de cada stack va en su .gitignore.
 
-# Eclipse temporary projects and servers
-RemoteSystemsTempFiles/
-Servers/
-
-# Eclipse project settings
-.settings/
-.project
-.classpath
-
-# Build artifacts
-target/
-bin/
-
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-*.bak
-
-# Operating system
-.DS_Store
-Thumbs.db
-
-# IDEs
-.idea/
-.vscode/
-
-# Archivos de configuración de Windows
-desktop.ini
-Thumbs.db
-
-# AI Files
-docs/
-.claude/
-
-# Variables de entorno (credenciales back y front)
+# Credenciales (back y front)
 .env
 .env.*
 !.env.example
 
 # Apuntes personales (pueden contener credenciales)
 _apuntes/
+
+# Logs y logs de depuración (exponen rutas locales y usuario)
+*.log
+npm-debug.log*
+.pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+hs_err_pid*
+
+# Configuración local de IDEs (guarda rutas absolutas de la máquina)
+.idea/
+.vscode/
+
+# Configuración local de herramientas de IA
+.claude/
+docs/
+
+# Temporales
+*.tmp
+*.bak
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
