@@ -4,6 +4,7 @@ import com.diegomb.exception.ModelNotFoundException;
 import com.diegomb.repo.IGenericRepo;
 import com.diegomb.service.ICRUD;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 public abstract class CRUDImpl<T, ID> implements ICRUD<T, ID> {
@@ -18,6 +19,13 @@ public abstract class CRUDImpl<T, ID> implements ICRUD<T, ID> {
     @Override
     public T update(ID id, T t) throws Exception {
         var _ = this.findById(id);
+        // 12) Java API Reflection
+        String className = t.getClass().getSimpleName(); //Category, Client, Provider, Exam, etc.
+        //setId + className
+        String methodName = "setId" + className;
+        Method setIdMethod = t.getClass().getMethod(methodName, id.getClass());
+        setIdMethod.invoke(t, id);
+        // Fin
         return getRepo().save(t);
     }
 
