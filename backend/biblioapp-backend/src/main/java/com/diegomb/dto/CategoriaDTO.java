@@ -14,10 +14,10 @@ public class CategoriaDTO {
     @NotNull // Si o si debes enviarlo
     //@NotEmpty // No debe estar vacío
     //@NotBlank // Valida que no este en blanco
-    @Size(min = 3, max = 50) // Valida cantidad de caracteres
+    @Size(min = 3, max = 50, message = "{name.size}") // Valida cantidad de caracteres
     private String nombreCategoria;
     @NotNull
-    @Size(min = 15, max = 150)
+    @Size(min = 15, max = 150, message = "{description.size}")
     private String descripcionCategoria;
     private Boolean estadoCategoria = true;
 
