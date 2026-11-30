@@ -26,7 +26,7 @@ public class CategoriaController {
 
     //@Autowired
     private final ICategoriaService service; // Por: CategoriaServiceImpl
-    private final ModelMapper mapper;
+    private final ModelMapper defaultMapper;
 
     @GetMapping
     public ResponseEntity<List<CategoriaDTO>> findAll() throws Exception{
@@ -60,7 +60,7 @@ public class CategoriaController {
         //Categoria categoria = mapper.map(dto, Categoria.class);
         Categoria categoria = this.convertToEntity(dto);
         Categoria obj = service.update(id, categoria);
-        CategoriaDTO categoriaDTO = mapper.map(obj, CategoriaDTO.class);
+        CategoriaDTO categoriaDTO = defaultMapper.map(obj, CategoriaDTO.class);
         return ResponseEntity.ok(categoriaDTO);
     }
 
@@ -97,11 +97,11 @@ public class CategoriaController {
     }
 
     private Categoria convertToEntity(CategoriaDTO dto) {
-        return mapper.map(dto, Categoria.class);
+        return defaultMapper.map(dto, Categoria.class);
     }
 
     private CategoriaDTO convertToDto(Categoria categoria) {
-        return mapper.map(categoria, CategoriaDTO.class);
+        return defaultMapper.map(categoria, CategoriaDTO.class);
     }
 
     /*public CategoriaController(ICategoriaService service) {
