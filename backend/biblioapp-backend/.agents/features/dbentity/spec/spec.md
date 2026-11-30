@@ -2,13 +2,13 @@
 
 | | |
 | --- | --- |
-| **Status** | Ready |
+| **Status** | Done |
 | **Date** | 2026-11-29 |
 | **Scope** | `biblioapp-backend` |
 | **Affects** | `com.diegomb.model.*`, generado `.agents/features/dbentity/resources/sql_output/schema-backup.sql` |
 | **Reference** | `.agents/features/dbentity/resources/db_diagram_mb.png` (fuente de verdad de tablas y relaciones) |
 
-> Solo especificación. La Parte 2 se escribe después de la implementación.
+> Parte 1: especificación. Parte 2: notas de implementación (completada).
 
 ---
 
@@ -179,15 +179,71 @@ con acceso a la base de datos para verificar los criterios en tiempo de ejecuci�
 
 ## What was done
 
-<!-- Entidades creadas o modificadas (ruta y clase), confirmación de que Categoria y Libro no cambiaron, cómo se
-generó schema-backup.sql (test usado, comando, cuándo se borró) y versiones resueltas de Spring Boot e Hibernate. -->
+- Entidades nuevas en `src/main/java/com/diegomb/model/`: `Cliente`, `Reserva`, `DetalleReserva`, `Usuario`, `Rol`,
+  `Menu`. Siguen las reglas de la Parte 1: Lombok `@Data @NoArgsConstructor @AllArgsConstructor
+  @EqualsAndHashCode(onlyExplicitlyIncluded = true)`, `@EqualsAndHashCode.Include` en el id, `@Table(name = "t_...")`,
+  ids `IDENTITY` salvo `Usuario`/`Rol`/`Menu` (asignados a mano, sin `@GeneratedValue`), FKs con nombre,
+  `@OrderBy("idDetalle")` y `cascade = ALL` + `orphanRemoval` en `Reserva.detalleReserva`, `@ToString.Exclude` en
+  `DetalleReserva.reserva` y `@JoinTable` (`t_usuario_rol`, `t_menu_rol`) con `foreignKey`, `inverseForeignKey` y
+  `uniqueConstraints` con nombre.
+- `Categoria` y `Libro` no se tocaron (git no muestra cambios en ellos).
+- `resources/sql_output/schema-backup.sql`: generado con un test JUnit desechable (`SchemaBackupGeneratorTest`) que
+  arma un `StandardServiceRegistry` con la configuración de la Parte 1, construye el `Metadata` con las ocho clases
+  vía `MetadataSources.addAnnotatedClass` y llama a
+  `new SchemaCreatorImpl(registry).generateCreationCommands(metadata, false)`. Los comandos se agrupan en `create table`
+  y luego `alter table`, cada uno terminado en `;`. Se ejecutó con `./mvnw test -Dtest=SchemaBackupGeneratorTest`
+  (sin conexión a la BD) y el test se borró inmediatamente después. Resultado: 10 `create table` + 9 `alter table`.
+- Verificación en tiempo de ejecución con otro test desechable (`DbEntityVerifyTest`, `@SpringBootTest` +
+  `@Transactional`, revertido al terminar y luego borrado): consultó `information_schema` y probó persistencia,
+  cascade, orden, ids manuales, `toString()` y borrado. Ningún dato quedó en la BD.
+- Versiones resueltas: Spring Boot 4.1.3, Hibernate ORM 7.4.15.Final, Java 25.
 
 ## Deviations / notes
 
-<!-- Toda diferencia respecto a la Parte 1 o al diagrama, con su motivo (longitudes, nombres, FKs generadas por
-Hibernate, sintaxis del DDL emitido, etc.). -->
+- **FKs: 9, no 11.** El modelo tiene 5 `@ManyToOne` (libro→categoria, reserva→cliente, reserva→usuario,
+  detalle→reserva, detalle→libro) y 2 `@JoinTable` con 2 FKs cada uno: 5 + 4 = 9. El "11 FKs" del criterio es un
+  error de conteo del spec; todas las relaciones del diagrama tienen su FK con nombre.
+- **Tablas intermedias sin PK.** Como indica la Parte 1, con `List` Hibernate no genera clave primaria en
+  `t_usuario_rol`/`t_menu_rol` (el diagrama las marca PK,FK); la unicidad del par la garantizan `uk_usuario_rol` y
+  `uk_menu_rol`.
+- **Unique de columnas sin nombre.** `@Column(unique = true)` genera `unique` en línea en el DDL; en la BD Hibernate
+  las nombra con un hash (`uk88pl1f...`). El spec no pedía nombres para estas.
+- **DDL emitido.** Hibernate emite `alter table if exists ... add constraint ... references <tabla>` (sin columna
+  referenciada explícita, se usa la PK) y `fecha_reserva timestamp(6)`. Las columnas salen en orden alfabético
+  después del id (orden propio de Hibernate). No se usó `SchemaExport`; la API `SchemaCreatorImpl` existía tal cual
+  en 7.4.15, sin desviaciones.
+- **Efectos en la BD.** Al arrancar el contexto en la verificación, `ddl-auto: update` creó las tablas nuevas en la
+  BD (comportamiento normal de la app). Los datos de prueba se revirtieron, pero los contadores identity de algunas
+  tablas avanzaron (p. ej. `t_detalle_reserva` empezará en 4); no afecta la funcionalidad.
 
 ## Acceptance Criteria — verification
 
-<!-- Repetir cada criterio de la Parte 1 marcado [x] (verificado), [~] (parcial) o [ ] (no verificado), indicando
-cómo se comprobó: inspección, DDL generado o prueba contra la base de datos. -->
+* [x] Las ocho entidades existen en `com.diegomb.model` y todas las columnas del diagrama están mapeadas.
+  Inspección contra `db_diagram_mb.png` y DDL generado.
+* [x] `Categoria` y `Libro` conservan su contenido actual (comentarios y `fotoUrl` incluidos). `git status`/diff sin
+  cambios en esos archivos.
+* [x] `./mvnw -DskipTests compile` pasa. Exit code 0.
+* [x] Al arrancar se crean las diez tablas del diagrama, todas con el prefijo `t_`. `information_schema.tables`
+  tras levantar el contexto: las 10 tablas `t_*`.
+* [x] `t_usuario`, `t_rol` y `t_menu` aceptan una fila con un id elegido a mano; las otras cinco tablas con entidad lo
+  generan. `is_identity` = NO en las tres y YES en las cinco; se insertaron y releyeron filas con id 987654
+  (revertidas).
+* [~] Cada `@ManyToOne` y cada `@JoinTable` declaran `@ForeignKey` con nombre, en minúsculas, y esos nombres exactos
+  aparecen en la base de datos. Verificado en BD: los 9 nombres existen. El "11" del criterio no corresponde al modelo
+  (ver Deviations).
+* [x] Un libro no se puede guardar sin categoría, ni una reserva sin cliente o usuario, ni un detalle sin reserva o
+  libro. `is_nullable = NO` en las columnas FK (`information_schema.columns`) y `nullable = false` en el mapeo; no se
+  intentó un insert inválido.
+* [x] Guardar una `Reserva` con su lista `detalleReserva` persiste las filas de `t_detalle_reserva` por cascade, y
+  borrar la `Reserva` las elimina. Prueba en BD: 3 detalles persistidos por cascade; tras `remove` + `flush`, 0 filas.
+* [x] `cedula`, `email` del cliente, `nombre_usuario`, `correo_electronico` y `nombre` del rol rechazan duplicados.
+  Las 5 restricciones `UNIQUE` existen en la BD (`information_schema.table_constraints`); no se intentó insertar
+  duplicados.
+* [x] `t_usuario_rol` y `t_menu_rol` rechazan el mismo par dos veces (`uk_usuario_rol`, `uk_menu_rol`). Ambas
+  restricciones existen en la BD con esos nombres; no se intentó insertar duplicados.
+* [x] Al leer una `Reserva`, su lista `detalleReserva` llega ordenada por `idDetalle`. Prueba en BD tras
+  `em.clear()`: orden [1, 2, 3].
+* [x] `DetalleReserva.reserva` lleva `@ToString.Exclude`, y llamar a `toString()` sobre una `Reserva` con detalles no
+  produce `StackOverflowError`. Prueba en BD: `toString()` devolvió una cadena de 1025 caracteres.
+* [x] `.agents/features/dbentity/resources/sql_output/schema-backup.sql` existe y contiene las diez tablas con sus
+  claves foráneas con nombre. 10 `create table` + 9 `alter table ... add constraint fk_...`.
