@@ -1,8 +1,10 @@
 package com.diegomb.controller;
 
+import com.diegomb.dto.CategoriaDTO;
 import com.diegomb.model.Categoria;
 import com.diegomb.service.ICategoriaService;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -18,21 +20,29 @@ public class CategoriaController {
 
     //@Autowired
     private final ICategoriaService service; // Por: CategoriaServiceImpl
+    private final ModelMapper mapper;
 
     @GetMapping
-    public ResponseEntity<List<Categoria>> findAll() throws Exception{
-        List<Categoria> list = service.findAll();
+    public ResponseEntity<List<CategoriaDTO>> findAll() throws Exception{
+        //ModelMapper mapper = new ModelMapper();
+        //List<CategoriaDTO> list = service.findAll().stream().map(e -> mapper.map(e, CategoriaDTO.class)).toList();
+        //List<CategoriaDTO> list = service.findAll().stream().map(e -> this.convertToDto(e)).toList();
+        List<CategoriaDTO> list = service.findAll().stream().map(this::convertToDto).toList(); // A partir de Java 16 (toList) y los demás a partir de Java 8
         return ResponseEntity.ok(list);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Categoria> findAllById(@PathVariable Integer id) throws Exception{
-        Categoria obj = service.findById(id);
-        return ResponseEntity.ok(obj);
+    public ResponseEntity<CategoriaDTO> findById(@PathVariable Integer id) throws Exception{
+        Categoria categoria = service.findById(id);
+        //CategoriaDTO dto = mapper.map(categoria, CategoriaDTO.class);
+        CategoriaDTO dto = this.convertToDto(categoria);
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping
-    public ResponseEntity<Categoria> save(@RequestBody Categoria categoria) throws Exception{
+    public ResponseEntity<CategoriaDTO> save(@RequestBody CategoriaDTO dto) throws Exception{
+        //Categoria categoria = mapper.map(dto, Categoria.class);
+        Categoria categoria = this.convertToEntity(dto);
         Categoria obj = service.save(categoria);
         // Richardson Maturity Model: localhost:9696/v1/categorias/6
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(obj.getIdCategoria()).toUri();
@@ -40,15 +50,26 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Categoria> update(@PathVariable Integer id, @RequestBody Categoria categoria) throws Exception{
+    public ResponseEntity<CategoriaDTO> update(@PathVariable Integer id, @RequestBody CategoriaDTO dto) throws Exception{
+        //Categoria categoria = mapper.map(dto, Categoria.class);
+        Categoria categoria = this.convertToEntity(dto);
         Categoria obj = service.update(id, categoria);
-        return ResponseEntity.ok(obj);
+        CategoriaDTO categoriaDTO = mapper.map(obj, CategoriaDTO.class);
+        return ResponseEntity.ok(categoriaDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Categoria> delete(@PathVariable Integer id) throws Exception{
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception{
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private Categoria convertToEntity(CategoriaDTO dto) {
+        return mapper.map(dto, Categoria.class);
+    }
+
+    private CategoriaDTO convertToDto(Categoria categoria) {
+        return mapper.map(categoria, CategoriaDTO.class);
     }
 
     /*public CategoriaController(ICategoriaService service) {

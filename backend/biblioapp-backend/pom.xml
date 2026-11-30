@@ -25,16 +25,22 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- MB: Postgresql -->
+        <!-- MB: Postgresql: 3) Integrando Supabase y ... -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- MB: Spring data JPA -->
+        <!-- MB: Spring data JPA: 3) ... y Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- MB: 8) Uso de ModelMapper para DTO -->
+        <dependency>
+            <groupId>org.modelmapper</groupId>
+            <artifactId>modelmapper</artifactId>
+            <version>3.2.7</version>
         </dependency>
         <!--  -->
         <dependency>
