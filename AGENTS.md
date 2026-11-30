@@ -43,9 +43,17 @@ Aquí solo se registran las **rutas base** de skills. Qué skills existen, para 
 
 Este archivo se carga también cuando se abre un subproyecto (las herramientas leen los archivos de instrucciones de los directorios padre); por eso la regla anterior es obligatoria.
 
+### Subagentes
+
+Se tratan igual que las skills, con la misma regla de alcance. Cada subagente es `<ruta base>/<nombre>.md` (frontmatter `name` y `description`; el cuerpo es su prompt de rol). Rutas base: `.agents/subagents/` (raíz), `backend/biblioapp-backend/.agents/subagents/` (backend), `frontend/<app>/.agents/subagents/` (pendiente) y `~/.agents/subagents/` (global). El detalle de cómo invocarlos está en el `AGENTS.md` de cada subproyecto. No se usa `.claude/agents/`.
+
+### Features
+
+Especificaciones de trabajo que las skills y los subagentes consumen para implementar código (no son skills ni subagentes). Misma regla de alcance. Cada feature es `<ruta base>/<nombre>/` con `spec/spec.md` (la especificación, fuente de verdad) y `resources/` (diagramas, SQL y demás material de apoyo). Rutas base: `.agents/features/` (raíz), `backend/biblioapp-backend/.agents/features/` (backend), `frontend/<app>/.agents/features/` (pendiente). El detalle de cómo usarlas está en el `AGENTS.md` de cada subproyecto.
+
 ### Mantenimiento
 
-Crear, renombrar, borrar o modificar una skill **no** requiere tocar este archivo. Solo se actualiza al crear un subproyecto nuevo: agregar su ruta base y su fila en el mapa.
+Crear, renombrar, borrar o modificar una skill, un subagente o una feature **no** requiere tocar este archivo. Solo se actualiza al crear un subproyecto nuevo: agregar su ruta base y su fila en el mapa.
 
 ## Git
 
