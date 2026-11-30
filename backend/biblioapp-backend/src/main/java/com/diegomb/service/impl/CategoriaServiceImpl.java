@@ -4,6 +4,7 @@ import com.diegomb.exception.ModelNotFoundException;
 import com.diegomb.model.Categoria;
 //import com.diegomb.repo.CategoriaRepoImpl;
 import com.diegomb.repo.ICategoriaRepo;
+import com.diegomb.repo.IGenericRepo;
 import com.diegomb.service.ICategoriaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,12 +15,18 @@ import java.util.List;
 //@AllArgsConstructor
 @RequiredArgsConstructor // Generar construcción solo a los marcados con final
 //@NoArgsConstructor
-public class CategoriaServiceImpl implements ICategoriaService {
+public class CategoriaServiceImpl extends CRUDImpl<Categoria, Integer> implements ICategoriaService {
 
     //@Autowired // Pide a Spring que inyecte aquí un bean que implemente ICategoriaRepo (ej. CategoriaRepoImpl). Si no hay ninguno, la app no arranca (NoSuchBeanDefinitionException).
     private final ICategoriaRepo repo; // Por: CategoriaRepoImpl, 'final' para hacer que haga la inyección a este.
 
     @Override
+    protected IGenericRepo<Categoria, Integer> getRepo() {
+        return repo;
+    }
+
+    // Aquí ya no son necesario por el extends CRUDImpl<Categoria, Integer>
+    /*@Override
     public Categoria save(Categoria categoria) throws Exception {
         return repo.save(categoria);
     }
@@ -46,7 +53,8 @@ public class CategoriaServiceImpl implements ICategoriaService {
     public void delete(Integer id) throws Exception {
         var _ = this.findById(id); // var _: Variables anonimas.
         repo.deleteById(id);
-    }
+    }*/
+
     //private String text;
     //private final double PI = 3.14;
 
