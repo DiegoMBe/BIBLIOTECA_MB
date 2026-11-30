@@ -3,6 +3,7 @@ package com.diegomb.controller;
 import com.diegomb.dto.CategoriaDTO;
 import com.diegomb.model.Categoria;
 import com.diegomb.service.ICategoriaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +41,7 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaDTO> save(@RequestBody CategoriaDTO dto) throws Exception{
+    public ResponseEntity<CategoriaDTO> save(@Valid @RequestBody CategoriaDTO dto) throws Exception{
         //Categoria categoria = mapper.map(dto, Categoria.class);
         Categoria categoria = this.convertToEntity(dto);
         Categoria obj = service.save(categoria);
@@ -50,7 +51,7 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoriaDTO> update(@PathVariable Integer id, @RequestBody CategoriaDTO dto) throws Exception{
+    public ResponseEntity<CategoriaDTO> update(@Valid @PathVariable Integer id, @Valid @RequestBody CategoriaDTO dto) throws Exception{
         //Categoria categoria = mapper.map(dto, Categoria.class);
         Categoria categoria = this.convertToEntity(dto);
         Categoria obj = service.update(id, categoria);
