@@ -6,12 +6,17 @@ import com.diegomb.service.ICategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController // Para que asuma implicitamente @Controller + @ResponseBody y develva un JSON
 @RequestMapping("/v1/categorias")
@@ -63,6 +68,32 @@ public class CategoriaController {
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception{
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /*@GetMapping("/hateoas/{id}")
+    public EntityModel<CategoriaDTO> findByIdHateoas(@PathVariable Integer id) throws Exception {
+        Categoria obj = service.findById(id);
+        CategoriaDTO dto = this.convertToDto(obj);
+        return EntityModel.of(dto);
+    }*/
+    // Tema documental y examenes de entrevista técnica.
+    @GetMapping("/hateoas/{id}")
+    public EntityModel<CategoriaDTO> findByIdHateoas(@PathVariable Integer id) throws Exception {
+        Categoria obj = service.findById(id);
+        CategoriaDTO dto = this.convertToDto(obj);
+
+        EntityModel<CategoriaDTO> entityModel = EntityModel.of(dto);
+        //localhost:9696/v1/categorias/1
+        //var link1 = linkTo(methodOn(CategoriaController.class).findById(id)); // Java 10: Inferencias de tipos
+        WebMvcLinkBuilder link1 = linkTo(methodOn(CategoriaController.class).findById(id));
+        WebMvcLinkBuilder link2 = linkTo(methodOn(CategoriaController.class).findAll());
+        WebMvcLinkBuilder link3 = linkTo(methodOn(LanguageController.class).changeLanguage("ES"));
+
+        entityModel.add(link1.withRel("categoria-self-info"));
+        entityModel.add(link2.withRel("all-categorias"));
+        entityModel.add(link3.withRel("change-language-ES"));
+
+        return entityModel;
     }
 
     private Categoria convertToEntity(CategoriaDTO dto) {
