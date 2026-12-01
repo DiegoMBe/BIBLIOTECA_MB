@@ -61,7 +61,7 @@ Ruta base de subagentes del backend: `.agents/subagents/`. Misma regla de alcanc
 - Cada subagente es `.agents/subagents/<nombre>.md`. El frontmatter lleva `name` (igual al nombre del archivo) y `description` (para qué sirve y cuándo usarlo); el cuerpo es el prompt de sistema del subagente.
 - **Descubrir:** listar `.agents/subagents/*.md` y leer su `description`.
 - **Invocar:** cuando el usuario pida un subagente por nombre ("usa el subagente X", "@X") o su pedido encaje con una `description`, leer el archivo completo y:
-  - si la herramienta permite lanzar subagentes (p. ej. Claude Code con la herramienta Agent), lanzar uno de tipo general con el cuerpo del archivo como instrucciones de rol, seguido de la tarea concreta y el contexto que necesite (rutas, archivos), y devolver al usuario su resultado;
+  - si la herramienta permite lanzar subagentes (p. ej. Claude Code con la herramienta Agent), lanzar uno de tipo general con el cuerpo del archivo como instrucciones de rol, seguido de la tarea concreta y el contexto que necesite (rutas, archivos), y devolver al usuario su resultado. Si el frontmatter define `model` o `effort`, pasarlos al lanzarlo (en Claude Code, los parámetros `model` y `effort` de la herramienta Agent);
   - si no los permite, adoptar ese rol en la sesión actual solo para esa tarea.
 - No se usa `.claude/agents/`. Crear, renombrar o modificar subagentes no requiere tocar este archivo.
 
@@ -75,7 +75,7 @@ Ruta base de features del backend: `.agents/features/`. Misma regla de alcance q
 - **Descubrir:** listar `.agents/features/*/spec/spec.md` y leer su encabezado.
 - **Invocar:** cuando el usuario pida trabajar en una feature por nombre ("implementa la feature X", "usa la feature X") o su pedido encaje con un `spec.md`:
   1. leer el `spec.md` completo y los recursos relevantes;
-  2. implementarla siguiendo la arquitectura y convenciones de este archivo; si el usuario lo pide o encaja con su `description`, delegar en el subagente `writer-backend-code` pasándole la ruta de la feature;
+  2. implementarla siguiendo la arquitectura y convenciones de este archivo; si el usuario lo pide o encaja con su `description`, delegar pasándole la ruta de la feature: en `spring-vertical-builder` si son verticales CRUD (entidad, DTO, repo, service, controller) y en `writer-backend-code` para el resto;
   3. al terminar, actualizar el `spec.md` con lo hecho y lo pendiente.
 - Si el `spec.md` está vacío o es ambiguo, preguntar al usuario antes de escribir código.
 - Crear, renombrar o modificar features no requiere tocar este archivo.
