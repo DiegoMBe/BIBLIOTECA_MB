@@ -2,6 +2,7 @@ package com.diegomb.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.Column;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,6 +25,6 @@ public class LibroDTO {
     private String isbnLibro;
 
     private String foto;
-    @NotNull
-    private Boolean disponible = true;
+    @Min(value = 0, message = "{libro.disponible.min}")
+    private Integer disponible; // Ejemplares; si no viene, el service decide (POST: 10, PUT: conserva)
 }

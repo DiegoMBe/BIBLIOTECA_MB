@@ -25,3 +25,7 @@ spring:
 
 server:
   port: 9696
+
+biblioapp:
+  reserva:
+    id-usuario-por-defecto: ${RESERVA_ID_USUARIO:1} # Usuario que registra las reservas hasta que exista el login (JWT)

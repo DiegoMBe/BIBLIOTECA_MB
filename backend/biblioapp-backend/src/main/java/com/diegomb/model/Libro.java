@@ -28,7 +28,7 @@ public class Libro {
     @Column(length = 250)
     private String fotoUrl; // Ruta o URL de la portada (opcional)
     @Column(nullable = false)
-    private Boolean disponible = true;
+    private Integer disponible = 10; // Número de ejemplares disponibles
 
     @ManyToOne // FK
     @JoinColumn(name = "id_categoria", nullable = false, foreignKey = @ForeignKey(name = "fk_libro_categoria"))

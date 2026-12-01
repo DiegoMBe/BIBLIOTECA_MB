@@ -1,6 +1,12 @@
 package com.diegomb.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -14,6 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice // Se utiliza después de spring 1.5 > (Antes: @ControllerAdvise y @ResponseBody)
 public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler {
 
@@ -31,7 +38,7 @@ public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler
     }
 
     @ExceptionHandler({ArithmeticException.class, NumberFormatException.class})
-    public ResponseEntity<CustomErrorTemplate> handleArithmeticException(ArithmeticException ex, WebRequest request) {
+    public ResponseEntity<CustomErrorTemplate> handleArithmeticException(RuntimeException ex, WebRequest request) {
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
@@ -46,6 +53,43 @@ public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler
     public ResponseEntity<CustomErrorTemplate> handleModelValidationException(ModelValidationException ex, WebRequest request) {
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<CustomErrorTemplate> handleDataIntegrityViolationException(DataIntegrityViolationException ex, WebRequest request) {
+        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage(), ex); // La causa real (SQL) solo va al log, no al cliente
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "DATA INTEGRITY VIOLATION", request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, WebRequest request) {
+        log.warn("Malformed JSON request: {}", ex.getMessage()); // Sin traza: es un error del cliente
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "MALFORMED JSON REQUEST", request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<CustomErrorTemplate> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, WebRequest request) {
+        String msg = "INVALID VALUE FOR " + ex.getName() + ": " + ex.getValue();
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<CustomErrorTemplate> handleNoResourceFoundException(NoResourceFoundException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "RESOURCE NOT FOUND", request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "METHOD NOT ALLOWED: " + ex.getMethod(), request.getDescription(false));
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED);
+        if (ex.getSupportedHttpMethods() != null) {
+            response.allow(ex.getSupportedHttpMethods().toArray(new org.springframework.http.HttpMethod[0]));
+        }
+        return response.body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

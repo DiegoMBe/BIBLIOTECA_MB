@@ -79,7 +79,7 @@ Notación: `!` = `nullable = false`; número = `length`. Un id sin marca es una 
 * **t_categoria** (`Categoria`, ya existe): id_categoria, nombre 50!, descripcion 150!, estado `Boolean`! (por
   defecto `true`).
 * **t_libro** (`Libro`, ya existe): id_libro, titulo 255!, autor 150!, isbn 17!, foto_url 250 (fuera del
-  diagrama, opcional), disponible `Boolean`! (por defecto `true`), categoria → t_categoria
+  diagrama, opcional), disponible `Integer`! (ejemplares disponibles, por defecto `10`; ver nota de 2026-12-01), categoria → t_categoria
   (`fk_libro_categoria`).
 * **t_cliente** (`Cliente`): id_cliente, nombres 100!, apellidos 100!, cedula 10! unique, email 100! unique.
 * **t_reserva** (`Reserva`): id_reserva, fecha_reserva `LocalDateTime`!, cliente → t_cliente
@@ -220,6 +220,11 @@ con acceso a la base de datos para verificar los criterios en tiempo de ejecuci�
   `ddl-auto: update` agregó la columna nueva pero no borra columnas: `contrasena_hash` se eliminó a mano en Supabase
   (`alter table t_usuario drop column contrasena_hash;`) porque, al seguir `not null`, hacía fallar todo insert.
   `schema-backup.sql` ya refleja el esquema nuevo.
+- **`Libro.disponible`: `Boolean` → `Integer` (2026-12-01).** Por la enmienda de la feature `consult-reserva`,
+  `disponible` cuenta los ejemplares disponibles (10 al crear un libro; cada reserva descuenta 1; con 0 no se puede
+  reservar). `ddl-auto: update` no cambia el tipo de una columna, así que la migración se hizo a mano en Supabase
+  (`alter column disponible type integer`, conteo inicial `10 -` reservas existentes, default `10` y
+  `ck_libro_disponible check (disponible >= 0)`, que no está en el mapeo JPA). `schema-backup.sql` ya lo refleja.
 
 ## Acceptance Criteria — verification
 

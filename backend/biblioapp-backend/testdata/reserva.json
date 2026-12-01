@@ -1,0 +1,30 @@
+[
+  {
+    "idCliente": "{{idCliente:1}}",
+    "detalle": [
+      { "idLibro": "{{idLibro:1}}" },
+      { "idLibro": "{{idLibro:2}}" }
+    ]
+  },
+  {
+    "idCliente": "{{idCliente:2}}",
+    "detalle": [
+      { "idLibro": "{{idLibro:1}}" },
+      { "idLibro": "{{idLibro:3}}" },
+      { "idLibro": "{{idLibro:4}}" }
+    ]
+  },
+  {
+    "idCliente": "{{idCliente:1}}",
+    "detalle": [
+      { "idLibro": "{{idLibro:5}}" }
+    ]
+  },
+  {
+    "idCliente": "{{idCliente:3}}",
+    "detalle": [
+      { "idLibro": "{{idLibro:6}}" },
+      { "idLibro": "{{idLibro:7}}" }
+    ]
+  }
+]
