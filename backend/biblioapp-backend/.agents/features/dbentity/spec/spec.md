@@ -88,7 +88,7 @@ Notación: `!` = `nullable = false`; número = `length`. Un id sin marca es una 
   con `@OrderBy("idDetalle")`, para que los detalles salgan siempre en orden de creación.
 * **t_detalle_reserva** (`DetalleReserva`): id_detalle, reserva → t_reserva (`fk_detalle_reserva_reserva`,
   con `@ToString.Exclude`), libro → t_libro (`fk_detalle_reserva_libro`).
-* **t_usuario** (`Usuario`): id_usuario asignado, nombre_usuario 50! unique, contrasena_hash 60! (hash BCrypt),
+* **t_usuario** (`Usuario`): id_usuario asignado, nombre_usuario 50! unique, supabase_user_id 40! (id del usuario en Supabase Auth),
   correo_electronico 100! unique, habilitado `boolean` primitivo!,
   roles `List<Rol>` `@ManyToMany(fetch = FetchType.EAGER)` `@JoinTable` `t_usuario_rol`.
 * **t_rol** (`Rol`): id_rol asignado, nombre 30! unique, descripcion 150!.
@@ -215,6 +215,11 @@ con acceso a la base de datos para verificar los criterios en tiempo de ejecuci�
 - **Efectos en la BD.** Al arrancar el contexto en la verificación, `ddl-auto: update` creó las tablas nuevas en la
   BD (comportamiento normal de la app). Los datos de prueba se revirtieron, pero los contadores identity de algunas
   tablas avanzaron (p. ej. `t_detalle_reserva` empezará en 4); no afecta la funcionalidad.
+- **`contrasena_hash` → `supabase_user_id` (2026-12-01).** La autenticación pasa a Supabase Auth, así que
+  `Usuario` guarda el id del usuario de Supabase (`supabase_user_id varchar(40) not null`) en vez del hash BCrypt.
+  `ddl-auto: update` agregó la columna nueva pero no borra columnas: `contrasena_hash` se eliminó a mano en Supabase
+  (`alter table t_usuario drop column contrasena_hash;`) porque, al seguir `not null`, hacía fallar todo insert.
+  `schema-backup.sql` ya refleja el esquema nuevo.
 
 ## Acceptance Criteria — verification
 
