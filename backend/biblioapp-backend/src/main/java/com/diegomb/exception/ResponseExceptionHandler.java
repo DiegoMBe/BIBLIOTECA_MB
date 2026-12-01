@@ -36,6 +36,18 @@ public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
+    @ExceptionHandler(ModelConflictException.class)
+    public ResponseEntity<CustomErrorTemplate> handleModelConflictException(ModelConflictException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(ModelValidationException.class)
+    public ResponseEntity<CustomErrorTemplate> handleModelValidationException(ModelValidationException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<CustomErrorTemplate> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, WebRequest request){
         String msg = ex.getBindingResult().getFieldErrors().stream()

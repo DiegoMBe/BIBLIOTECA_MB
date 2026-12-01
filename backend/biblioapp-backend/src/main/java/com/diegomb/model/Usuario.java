@@ -22,8 +22,8 @@ public class Usuario {
 
     @Column(nullable = false, length = 50, unique = true)
     private String nombreUsuario;
-    @Column(nullable = false, length = 60)
-    private String contrasenaHash; // Hash BCrypt
+    @Column(nullable = false, length = 40)
+    private String supabase_user_id;
     @Column(nullable = false, length = 100, unique = true)
     private String correoElectronico;
     @Column(nullable = false)
