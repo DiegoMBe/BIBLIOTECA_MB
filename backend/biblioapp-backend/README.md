@@ -31,6 +31,47 @@ Java 25, y guarda los datos en PostgreSQL (Supabase).
 > **Esquema de la BD:** la app arranca con `ddl-auto: update`, así que Hibernate crea las tablas y columnas que
 > falten a partir de las entidades. **No borra columnas ni cambia tipos**: esos cambios se hacen a mano en la BD.
 
+### Datos de conexión de Supabase
+
+En el panel de tu proyecto de Supabase, pulsa **Connect** (barra superior) y elige el tipo **JDBC**. Hay tres
+formas de conexión:
+
+| Modo | Host y puerto | Usuario | Cuándo usarlo |
+| --- | --- | --- | --- |
+| Direct connection | `db.<project-ref>.supabase.co:5432` | `postgres` | Solo si tu red tiene IPv6 (o el proyecto tiene el add-on de IPv4) |
+| **Session pooler** | `aws-0-<region>.pooler.supabase.com:5432` | `postgres.<project-ref>` | **Recomendado** para desarrollo local: funciona con IPv4 |
+| Transaction pooler | `aws-0-<region>.pooler.supabase.com:6543` | `postgres.<project-ref>` | No recomendado aquí: no admite bien las sentencias preparadas de JDBC/Hibernate |
+
+Con el Session pooler, el `.env` queda así (sustituye los valores entre `< >`):
+
+```properties
+DB_URL=jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres
+DB_USERNAME=postgres.<project-ref>
+DB_PASSWORD=<contraseña de la base de datos>
+```
+
+- Copia la URL **sin** el usuario ni la contraseña: van en `DB_USERNAME` y `DB_PASSWORD`. Si Supabase te muestra la
+  URL con `user=...&password=...`, quita esos parámetros.
+- `DB_PASSWORD` es la contraseña de la **base de datos** que pusiste al crear el proyecto, no la de tu cuenta de
+  Supabase. Si no la recuerdas, se cambia en **Project Settings → Database → Reset database password**.
+
+### Cómo se usan las variables
+
+`src/main/resources/application.yaml` importa el `.env` (`spring.config.import: optional:file:.env[.properties]`) y
+lo mapea así:
+
+| Variable del `.env` | Propiedad de Spring |
+| --- | --- |
+| `DB_URL` | `spring.datasource.url` |
+| `DB_USERNAME` | `spring.datasource.username` |
+| `DB_PASSWORD` | `spring.datasource.password` |
+| `RESERVA_ID_USUARIO` | `biblioapp.reserva.id-usuario-por-defecto` (por defecto `1`) |
+
+El `.env` se busca en el **directorio desde donde se arranca la app**, así que hay que ejecutar `mvnw` desde
+`backend/biblioapp-backend`. Como el import es `optional`, si no se encuentra el `.env` no da un error claro: la app
+falla después, al no poder resolver `${DB_URL}`. En ese caso, comprueba el directorio de trabajo o define las
+variables en el entorno del sistema, que también funcionan.
+
 ## Ejecutar
 
 Desde este directorio (`backend/biblioapp-backend`):
