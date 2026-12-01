@@ -1,0 +1,56 @@
+[
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Uno Ficticio",
+    "cedula": "0000000001",
+    "email": "cliente.uno@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Dos Ficticio",
+    "cedula": "0000000002",
+    "email": "cliente.dos@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Tres Ficticio",
+    "cedula": "0000000003",
+    "email": "cliente.tres@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Cuatro Ficticio",
+    "cedula": "0000000004",
+    "email": "cliente.cuatro@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Cinco Ficticio",
+    "cedula": "0000000005",
+    "email": "cliente.cinco@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Seis Ficticio",
+    "cedula": "0000000006",
+    "email": "cliente.seis@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Siete Ficticio",
+    "cedula": "0000000007",
+    "email": "cliente.siete@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Ocho Ficticio",
+    "cedula": "0000000008",
+    "email": "cliente.ocho@example.com"
+  },
+  {
+    "nombres": "Cliente Prueba",
+    "apellidos": "Nueve Ficticio",
+    "cedula": "0000000009",
+    "email": "cliente.nueve@example.com"
+  }
+]

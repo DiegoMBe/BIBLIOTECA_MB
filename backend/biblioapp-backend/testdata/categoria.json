@@ -1,0 +1,47 @@
+[
+  {
+    "nombreCategoria": "Novela",
+    "descripcionCategoria": "Obras narrativas de ficcion de larga extension y autores clasicos.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Ciencia y Tecnologia",
+    "descripcionCategoria": "Libros de divulgacion cientifica, informatica e ingenieria.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Historia",
+    "descripcionCategoria": "Textos sobre hechos historicos, biografias y analisis de epocas.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Poesia",
+    "descripcionCategoria": "Antologias y poemarios de autores clasicos y contemporaneos.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Infantil",
+    "descripcionCategoria": "Cuentos ilustrados y lecturas pensadas para ninos y ninas.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Filosofia",
+    "descripcionCategoria": "Ensayos y tratados sobre pensamiento, etica y logica.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Biografia",
+    "descripcionCategoria": "Relatos de vida de personajes destacados y memorias.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Ciencias Naturales",
+    "descripcionCategoria": "Obras sobre biologia, geologia, astronomia y medio ambiente.",
+    "estadoCategoria": true
+  },
+  {
+    "nombreCategoria": "Arte",
+    "descripcionCategoria": "Libros sobre pintura, musica, arquitectura y otras expresiones artisticas.",
+    "estadoCategoria": true
+  }
+]

@@ -79,3 +79,12 @@ Ruta base de features del backend: `.agents/features/`. Misma regla de alcance q
   3. al terminar, actualizar el `spec.md` con lo hecho y lo pendiente.
 - Si el `spec.md` está vacío o es ambiguo, preguntar al usuario antes de escribir código.
 - Crear, renombrar o modificar features no requiere tocar este archivo.
+
+## Workflows
+
+Ruta base de workflows del backend: `.agents/workflows/`. Misma regla de alcance que las skills, los subagentes y las features. Un workflow es un procedimiento de varios pasos que orquesta subagentes en un orden fijo, con condiciones que bloquean el paso siguiente (p. ej. construir, revisar y luego poblar datos).
+
+- Cada workflow es `.agents/workflows/<nombre>.md`, con un título, una descripción breve y las secciones `Assigned Agents` (subagentes que usa y en qué orden), `Required Input`, `Workflow` (pasos numerados) y `Acceptance Criteria`.
+- **Descubrir:** listar `.agents/workflows/*.md` y leer su título y descripción.
+- **Invocar:** cuando el usuario pida un workflow por nombre ("ejecuta el workflow X") o su pedido encaje con su descripción, leer el archivo completo y seguir sus pasos en orden: delegar en cada subagente como se indica en "Subagentes", respetar las condiciones de bloqueo y pedir confirmación al usuario en los pasos que lo indiquen.
+- Crear, renombrar o modificar workflows no requiere tocar este archivo.

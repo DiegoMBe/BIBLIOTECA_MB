@@ -1,0 +1,73 @@
+[
+  {
+    "idCategoria": "{{idCategoria:1}}",
+    "tituloLibro": "El viaje del cartografo",
+    "nombreCompletoAutor": "Autor Ficticio Uno",
+    "isbnLibro": "978-0-00-000001-1",
+    "foto": "https://example.com/portadas/viaje-cartografo.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:2}}",
+    "tituloLibro": "Introduccion a los sistemas distribuidos",
+    "nombreCompletoAutor": "Autora Ficticia Dos",
+    "isbnLibro": "978-0-00-000002-8",
+    "foto": "https://example.com/portadas/sistemas-distribuidos.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:3}}",
+    "tituloLibro": "Crónicas de un siglo olvidado",
+    "nombreCompletoAutor": "Autor Ficticio Tres",
+    "isbnLibro": "978-0-00-000003-5",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:4}}",
+    "tituloLibro": "Versos de la marea baja",
+    "nombreCompletoAutor": "Autora Ficticia Cuatro",
+    "isbnLibro": "978-0-00-000004-2",
+    "foto": "https://example.com/portadas/versos-marea-baja.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:6}}",
+    "tituloLibro": "Ensayo sobre la duda razonable",
+    "nombreCompletoAutor": "Autor Ficticio Cinco",
+    "isbnLibro": "978-0-00-000005-9",
+    "foto": "https://example.com/portadas/duda-razonable.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:8}}",
+    "tituloLibro": "Atlas de los bosques nubosos",
+    "nombreCompletoAutor": "Autora Ficticia Seis",
+    "isbnLibro": "978-0-00-000006-6",
+    "foto": "https://example.com/portadas/bosques-nubosos.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:5}}",
+    "tituloLibro": "El dragon que aprendio a leer",
+    "nombreCompletoAutor": "Autora Ficticia Siete",
+    "isbnLibro": "978-0-00-000007-1",
+    "foto": "https://example.com/portadas/dragon-lector.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:7}}",
+    "tituloLibro": "Memorias de una bibliotecaria imaginaria",
+    "nombreCompletoAutor": "Autor Ficticio Ocho",
+    "isbnLibro": "978-0-00-000008-8",
+    "foto": "https://example.com/portadas/memorias-bibliotecaria.jpg",
+    "disponible": true
+  },
+  {
+    "idCategoria": "{{idCategoria:9}}",
+    "tituloLibro": "Colores y sombras del barroco ficticio",
+    "nombreCompletoAutor": "Autora Ficticia Nueve",
+    "isbnLibro": "978-0-00-000009-5",
+    "foto": "https://example.com/portadas/colores-barroco.jpg",
+    "disponible": true
+  }
+]
