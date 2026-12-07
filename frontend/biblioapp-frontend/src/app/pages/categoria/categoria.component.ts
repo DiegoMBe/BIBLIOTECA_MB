@@ -14,7 +14,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
-import { tap } from 'rxjs';
+import { filter, switchMap } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   imports: [
@@ -42,6 +44,7 @@ export class CategoriaComponent {
   //protected $categorias = toSignal(this.categoriaService.findAll(), {initialValue:[]});
   private readonly categoriaStore = inject(CategoriaStore);
   private readonly notificationService = inject(NotificationService);
+  private readonly dialog = inject(MatDialog);
 
   protected $categorias = this.categoriaStore.$categorias;
   protected dataSource = new MatTableDataSource<Categoria>();
@@ -78,12 +81,17 @@ export class CategoriaComponent {
   }
 
   delete(idCategoria: number){
-    this.categoriaService.delete(idCategoria).pipe(
-      tap(()=> {
+    this.dialog
+      .open(ConfirmDialogComponent)
+      .afterClosed()
+      .pipe(
+        filter((confirmado) => confirmado === true),
+        switchMap(() => this.categoriaService.delete(idCategoria)),
+      )
+      .subscribe(() => {
         this.categoriaStore.reload();
         this.notificationService.notify('ELIMINADO!!');
-      })
-    ).subscribe();
+      });
   }
 
   /*constructor(){
