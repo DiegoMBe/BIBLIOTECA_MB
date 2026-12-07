@@ -6,8 +6,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CategoriaComponent } from '../categoria/categoria.component';
-
 @Component({
   imports: [
     MatButtonModule,

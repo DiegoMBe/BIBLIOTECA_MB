@@ -23,7 +23,6 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     MatSortModule,
     MatIconModule,
     RouterOutlet,
-    RouterOutlet,
     RouterLink
 ],
   selector: 'app-categoria',
