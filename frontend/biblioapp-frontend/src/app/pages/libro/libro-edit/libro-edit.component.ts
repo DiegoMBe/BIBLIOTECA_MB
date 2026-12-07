@@ -14,6 +14,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { CategoriaStore } from '../../../store/categorias.store';
 import { LibroEditStore } from '../../../store/libro-edit.store';
 import { LibroStore } from '../../../store/libros.store';
+import { formatIsbn } from '../../forms/isbn-format';
 import { LibroForm } from '../../forms/libro.form';
 
 @Component({
@@ -70,6 +71,22 @@ export class LibroEditComponent {
         this.libroForm.patch(this.libroEditStore.libroResource.value());
       }
     });
+  }
+
+  // Pone los guiones al ISBN mientras se escribe o se pega
+  onIsbnInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    // El cursor queda tras la misma cantidad de caracteres, sin contar guiones
+    let pendientes = input.value.slice(0, input.selectionStart).replace(/[^\dxX]/g, '').length;
+    const formateado = formatIsbn(input.value);
+    let cursor = 0;
+    while (pendientes > 0 && cursor < formateado.length) {
+      if (formateado[cursor++] !== '-') pendientes--;
+    }
+
+    input.value = formateado;
+    input.setSelectionRange(cursor, cursor);
+    this.libroForm.$form.isbnLibro().value.set(formateado);
   }
 
   operate() {

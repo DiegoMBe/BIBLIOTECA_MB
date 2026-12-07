@@ -30,7 +30,7 @@ El DTO y el modelo de Angular usan los mismos nombres de campo. La entidad usa o
 | `foto` | `String` / `string` | no | URL en texto, puede quedar vacía, máximo 250 caracteres |
 | `disponible` | `Integer` / `number` | solo en el formulario | entero desde 0; 10 por defecto |
 
-El ISBN tiene 10 o 13 caracteres sin contar los guiones; la `X` solo vale al final de los de 10. La unicidad se compara sin guiones; el ISBN se guarda tal como se escribió.
+El ISBN tiene 10 o 13 caracteres sin contar los guiones; la `X` solo vale al final de los de 10. La unicidad se compara sin guiones; el ISBN se guarda tal como llega, con sus guiones (el formulario los pone solo; ver Frontend).
 
 El patrón del ISBN es `^(?:(?:\d-?){9}[\dX]|(?:\d-?){12}\d)$`, el mismo en el backend (`@Pattern`) y en el formulario (`pattern()`).
 
@@ -78,6 +78,7 @@ Archivos esperados (relativos a `src/app/`):
 * `store/libros.store.ts`: listado y `reload()`.
 * `store/libro-edit.store.ts`: consulta por id.
 * `pages/forms/libro.form.ts`: Signal Form con las reglas de los datos del libro e `idLibro` deshabilitado.
+* `pages/forms/isbn-format.ts`: función que pone los guiones del ISBN.
 * `pages/libro/libro.component.{ts,html,css}`
 * `pages/libro/libro-edit/libro-edit.component.{ts,html,css}`
 * `app.routes.ts`: agregar `pages/libro` con las rutas hijas `new` y `edit/:id`. El menú lateral ya enlaza esa ruta.
@@ -89,6 +90,12 @@ Comportamiento:
 * El selector ofrece las categorías activas, más la que ya tenga el libro.
 * El filtro y el ordenamiento por categoría usan su nombre, no `idCategoria`.
 * El formulario permite guardar con la URL de la foto vacía. La API omite `foto` cuando es nula: al cargar el libro se convierte en `''`.
+* El campo ISBN pone los guiones mientras se escribe o se pega:
+  * si empieza con `978` o `979`, bloques 3-1-2-6-1 (`978-0-00-000002-8`);
+  * si no, se trata como de 10, con bloques 1-2-6-1 (`0-00-000002-X`);
+  * descarta letras (salvo la `X` final de los de 10) y lo que sobre de la longitud;
+  * son bloques fijos: no siguen los rangos oficiales de cada país o editorial;
+  * un ISBN ya guardado no se reformatea al abrirlo, solo al modificar el campo.
 * El formulario muestra un mensaje por cada regla incumplida.
 * El formulario rechaza un `disponible` con decimales (por ejemplo `2.5`), con su propio mensaje.
 * En `tituloLibro` y `nombreCompletoAutor`, "no solo espacios" se valida con `pattern(/\S/)` y su propio mensaje.
@@ -115,6 +122,7 @@ Leyenda: `[x]` = comprobado; `[ ]` = pendiente o sin comprobar.
 * [x] Tras crear, editar o eliminar se muestra un aviso.
 * [x] Un `409` al guardar o eliminar se avisa en pantalla.
 * [x] El backend compila y el frontend construye.
+* [x] Al escribir o pegar un ISBN aparecen los guiones, y el valor del formulario (el que se guarda) los incluye.
 
 ---
 
@@ -125,6 +133,7 @@ Leyenda: `[x]` = comprobado; `[ ]` = pendiente o sin comprobar.
 * Backend: hechos los ajustes de `LibroDTO`, las claves nuevas en los tres `messages*.properties`, la unicidad del ISBN y el descarte del `idLibro` al crear. La entidad, el controller y el mapper no se tocaron.
 * Fuera de la lista de cambios: al editar, el service comprueba que la categoría exista. Sin eso la API respondía `500` en vez de `409`.
 * Frontend: implementados modelo, servicio, stores, formulario, listado, alta/edición y rutas.
+* Guiones automáticos en el campo ISBN: implementados solo en el frontend.
 * Sin pendientes de la especificación.
 
 ## Archivos creados o modificados
@@ -135,7 +144,7 @@ Backend (`backend/biblioapp-backend/src/main/`):
 
 Frontend (`frontend/biblioapp-frontend/src/app/`):
 
-* Creados: `model/libro.ts`, `services/libro.service.ts`, `store/libros.store.ts`, `store/libro-edit.store.ts`, `pages/forms/libro.form.ts`, `pages/libro/libro.component.{ts,html,css}`, `pages/libro/libro-edit/libro-edit.component.{ts,html,css}`.
+* Creados: `model/libro.ts`, `services/libro.service.ts`, `store/libros.store.ts`, `store/libro-edit.store.ts`, `pages/forms/libro.form.ts`, `pages/libro/libro.component.{ts,html,css}`, `pages/libro/libro-edit/libro-edit.component.{ts,html,css}`, `pages/forms/isbn-format.ts`.
 * Modificados: `app.routes.ts`.
 
 ## Verificación
@@ -145,6 +154,7 @@ Frontend (`frontend/biblioapp-frontend/src/app/`):
 * API: la aplicación real levantada contra una base H2 en memoria (no Supabase ni PostgreSQL), con una prueba temporal fuera del repositorio. Respondieron como se esperaba los cinco endpoints, la conversión de todos los campos, los `400`, `404` y `409`, la unicidad sin guiones en ambos sentidos, el `POST` con un `idLibro` existente y los textos en los tres idiomas. Los criterios marcados del backend se comprobaron así.
 * Pantallas: prueba temporal fuera del repositorio con Vitest y jsdom, con la API simulada. Pasó para el listado (nombres, filtro, ordenamiento y paginación), el selector de categorías, los mensajes del formulario, el alta, la edición, la confirmación al eliminar y los avisos, incluidos los `409`.
 * El usuario probó el CRUD en el navegador y lo dio por bueno; con eso se marcaron los criterios de las pantallas.
+* Guiones del ISBN: prueba temporal (borrada al terminar) con Vitest y jsdom (tecla a tecla, borrado, pegado, `X`, edición en medio) y `npm run build`, correctos. Sin probar en el navegador.
 * Sin ejecutar: los tests del repositorio.
 
 El backend requiere JDK 25: con un `JAVA_HOME` anterior la compilación falla con errores de sintaxis.

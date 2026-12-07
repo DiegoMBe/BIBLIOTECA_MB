@@ -54,7 +54,12 @@
 
   <mat-form-field>
     <mat-label>ISBN</mat-label>
-    <input matInput placeholder="ISBN" [formField]="libroForm.$form.isbnLibro" />
+    <input
+      matInput
+      placeholder="978-0-00-000000-0"
+      [formField]="libroForm.$form.isbnLibro"
+      (input)="onIsbnInput($event)"
+    />
     @if (libroForm.$form.isbnLibro().touched()) {
       @for (error of libroForm.$form.isbnLibro().errors(); track error.kind) {
         <small class="invalid">
