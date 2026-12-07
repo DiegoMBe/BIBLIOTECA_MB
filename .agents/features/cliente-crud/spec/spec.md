@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Pendiente: el backend existe (faltan ajustes de validación); falta todo el frontend |
+| **Estado** | Implementada y probada |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `Cliente` en `backend/biblioapp-backend` y `frontend/biblioapp-frontend` |
 
@@ -81,28 +81,30 @@ Comportamiento:
 * En `nombres` y `apellidos`, "no solo espacios" se valida con `pattern(/\S/)` y su propio mensaje: `required()` y `minLength()` no lo cubren.
 * Eliminar pide confirmación con el `ConfirmDialogComponent` existente.
 * Tras crear, editar o eliminar: recargar el listado y avisar con `NotificationService`.
+* Si el backend responde `409` al guardar o eliminar, avisar en pantalla. Al guardar, el formulario sigue abierto.
 
 ## Criterios de aceptación
 
 Leyenda: `[x]` = comprobado; `[ ]` = pendiente o sin comprobar.
 
-* [ ] Los cinco endpoints responden según el contrato.
-* [ ] El backend rechaza con `400` un cliente sin email.
-* [ ] El backend rechaza con `400` unos nombres o apellidos vacíos y una cédula o un email que no cumplan su patrón.
-* [ ] El backend responde `404` con un id inexistente.
-* [ ] El backend responde `409` con una cédula repetida, con un email repetido y al eliminar un cliente con reservas.
-* [ ] El listado muestra los clientes con filtro, paginación y ordenamiento.
-* [ ] Se puede crear y editar, y el listado se actualiza después.
-* [ ] El formulario no permite enviar datos que incumplan las reglas.
-* [ ] Eliminar pide confirmación antes.
-* [ ] Tras crear, editar o eliminar se muestra un aviso.
-* [ ] El backend compila y el frontend construye.
+* [x] Los cinco endpoints responden según el contrato.
+* [x] El backend rechaza con `400` un cliente sin email.
+* [x] El backend rechaza con `400` unos nombres o apellidos vacíos y una cédula o un email que no cumplan su patrón.
+* [x] El backend responde `404` con un id inexistente.
+* [x] El backend responde `409` con una cédula repetida, con un email repetido y al eliminar un cliente con reservas.
+* [x] El listado muestra los clientes con filtro, paginación y ordenamiento.
+* [x] Se puede crear y editar, y el listado se actualiza después.
+* [x] El formulario no permite enviar datos que incumplan las reglas.
+* [x] Eliminar pide confirmación antes.
+* [x] Tras crear, editar o eliminar se muestra un aviso.
+* [x] Un `409` al guardar o eliminar se avisa en pantalla.
+* [x] El backend compila y el frontend construye.
 
 ## Por revisar al final
 
 Cuando el CRUD de clientes funcione, ver con el usuario qué de lo que funcionó en otros CRUD se aplica aquí. No implementarlo antes de esa revisión.
 
-* Candidato: avisar en pantalla cuando el backend rechaza un guardado o un borrado (`409`).
+* Aprobado e implementado: avisar en pantalla cuando el backend rechaza un guardado o un borrado (`409`). Al guardar, el formulario sigue abierto. El texto depende de la operación porque el backend responde el mismo mensaje para todo `409`.
 
 ---
 
@@ -110,15 +112,30 @@ Cuando el CRUD de clientes funcione, ver con el usuario qué de lo que funcionó
 
 ## Estado
 
-* Backend: vertical existente, revisada solo por lectura del código. Faltan los ajustes del DTO.
-* Frontend: `pages/cliente` es un stub, sin rutas hijas, modelo, servicio, stores ni formulario.
+* Backend: hechos los ajustes de `ClienteDTO` y las claves nuevas en los tres `messages*.properties`. La entidad, el repo, el service y el controller no se tocaron.
+* Frontend: implementados modelo, servicio, stores, formulario, listado, alta/edición y rutas hijas.
+* Sin pendientes de la especificación.
 
 ## Archivos creados o modificados
 
-Ninguno todavía.
+Backend (`backend/biblioapp-backend/src/main/`):
+
+* Modificados: `java/com/diegomb/dto/ClienteDTO.java`, `resources/messages.properties`, `resources/messages_en.properties`, `resources/messages_fr.properties`.
+
+Frontend (`frontend/biblioapp-frontend/src/app/`):
+
+* Creados: `model/cliente.ts`, `services/cliente.service.ts`, `store/clientes.store.ts`, `store/cliente-edit.store.ts`, `pages/forms/cliente.form.ts`, `pages/cliente/cliente-edit/cliente-edit.component.{ts,html,css}`.
+* Modificados: `pages/cliente/cliente.component.{ts,html,css}`, `app.routes.ts`.
 
 ## Verificación
 
-Sin ejecutar. El backend requiere JDK 25: con un `JAVA_HOME` anterior la compilación falla con errores de sintaxis.
+* Backend: `mvnw.cmd -DskipTests compile` con JDK 25, correcto.
+* Frontend: `npm run build`, correcto. Queda el aviso del presupuesto inicial: 910 kB sobre 500 kB (el límite de error es 1 MB).
+* Reglas de `ClienteDTO` ejecutadas solo con el validador (sin API ni base de datos): un cliente válido pasa; se rechazan sin email, email vacío, email sin punto en el dominio, nombres vacíos, apellidos solo con espacios y cédula corta. No comprueba el código `400` ni los textos traducidos.
+* El usuario probó el CRUD en el navegador y las respuestas `400`, `404` y `409` de la API: todo funcionó.
+* Aviso del `409`: el frontend construye y el usuario lo probó en el navegador.
+* Sin ejecutar: tests.
+
+El backend requiere JDK 25: con un `JAVA_HOME` anterior la compilación falla con errores de sintaxis.
 
 Probar la API requiere el `.env` del backend y escribe en la base real (Supabase): usar datos de prueba y borrarlos al terminar.

@@ -1,0 +1,112 @@
+<form [formRoot]="clienteForm.$form" class="example-container" (submit)="operate()">
+  <mat-form-field>
+    <mat-label>ID</mat-label>
+    <input matInput placeholder="Id" [formField]="clienteForm.$form.idCliente" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>NOMBRES</mat-label>
+    <input matInput placeholder="Nombres" [formField]="clienteForm.$form.nombres" />
+    @if (clienteForm.$form.nombres().touched()) {
+      @for (error of clienteForm.$form.nombres().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('minLength') {
+              Caracter mínimo 3
+            }
+            @case ('maxLength') {
+              Caracter máximo 100
+            }
+            @case ('pattern') {
+              No puede contener solo espacios
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>APELLIDOS</mat-label>
+    <input matInput placeholder="Apellidos" [formField]="clienteForm.$form.apellidos" />
+    @if (clienteForm.$form.apellidos().touched()) {
+      @for (error of clienteForm.$form.apellidos().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('minLength') {
+              Caracter mínimo 3
+            }
+            @case ('maxLength') {
+              Caracter máximo 100
+            }
+            @case ('pattern') {
+              No puede contener solo espacios
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>CÉDULA</mat-label>
+    <input
+      matInput
+      placeholder="Cédula"
+      inputmode="numeric"
+      [formField]="clienteForm.$form.cedula"
+    />
+    @if (clienteForm.$form.cedula().touched()) {
+      @for (error of clienteForm.$form.cedula().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('pattern') {
+              Debe tener exactamente 10 dígitos
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>EMAIL</mat-label>
+    <input matInput placeholder="Email" inputmode="email" [formField]="clienteForm.$form.email" />
+    @if (clienteForm.$form.email().touched()) {
+      @for (error of clienteForm.$form.email().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('maxLength') {
+              Caracter máximo 100
+            }
+            @case ('pattern') {
+              El formato del email no es válido
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="clienteForm.isInvalid()">
+    <span>OK</span>
+    <mat-icon>done</mat-icon>
+  </button>
+
+  <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/cliente">
+    <span>cancel</span>
+    <mat-icon>cancel</mat-icon>
+  </button>
+</form>

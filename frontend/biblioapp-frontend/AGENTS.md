@@ -103,7 +103,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Estado actual
 
-- Solo `categoria` tiene el CRUD completo. `cliente` es un stub, y las opciones del menú Search, Registrar Reserva W., Libro y Reporte aún no tienen ruta.
+- `categoria` y `cliente` tienen el CRUD completo. Las opciones del menú Search, Registrar Reserva W., Libro y Reporte aún no tienen ruta.
 - Las rutas se cargan de forma directa (`component`), todavía sin lazy loading.
 - `categoria.service.ts` importa `environment.development` directamente, así que el build de producción no usa `environment.ts`. El usuario decidió dejarlo así: no cambiarlo sin que lo pida.
 - Los 2 tests de `app.spec.ts` fallan: no se provee el router y el segundo espera un título que ya no existe.
