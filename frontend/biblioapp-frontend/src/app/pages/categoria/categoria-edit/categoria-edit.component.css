@@ -7,6 +7,10 @@
     width: 100%;
 }
 
+.estado {
+    margin-bottom: 16px;
+}
+
 .invalid {
     color: red;
 }

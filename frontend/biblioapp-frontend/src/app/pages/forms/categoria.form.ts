@@ -6,7 +6,7 @@ const emptyCategoria = (): Categoria => ({
     idCategoria: null,
     nombreCategoria: '',
     descripcionCategoria: '',
-    estadoCategoria: false
+    estadoCategoria: true
 });
 
 @Service({autoProvided: false})

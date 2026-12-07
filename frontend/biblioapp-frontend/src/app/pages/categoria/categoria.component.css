@@ -6,3 +6,19 @@ table {
   font-size: 14px;
   width: 100%;
 }
+
+.badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.activo {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.inactivo {
+  background-color: #ffebee;
+  color: #b71c1c;
+}

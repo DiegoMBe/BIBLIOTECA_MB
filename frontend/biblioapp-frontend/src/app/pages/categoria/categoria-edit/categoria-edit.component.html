@@ -7,26 +7,30 @@
     <mat-form-field>
         <mat-label>NAME</mat-label>
         <input matInput placeholder="Nombre" [formField]="categoriaForm.$form.nombreCategoria">
-        <!--@if (categoriaForm.$form.nameCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.nameCategoria().touched()) {
-            <small class="invalid">Is required</small>
+        @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.nombreCategoria().touched()) {
+            <small class="invalid">Es requerido</small>
         }
 
-        @if (categoriaForm.$form.nameCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.nameCategoria().touched()) {
-            <small class="invalid">MinLength is 3</small>
-        }-->
+        @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.nombreCategoria().touched()) {
+            <small class="invalid">Caracter mínimo 3</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
         <mat-label>DESCRIPTION</mat-label>
         <input matInput placeholder="Descripción" [formField]="categoriaForm.$form.descripcionCategoria">
-        <!--@if (categoriaForm.$form.descriptionCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.descriptionCategoria().touched()) {
-            <small class="invalid">Is required</small>
+        @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.descripcionCategoria().touched()) {
+            <small class="invalid">Es requerido</small>
         }
 
-        @if (categoriaForm.$form.descriptionCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.descriptionCategoria().touched()) {
-            <small class="invalid">MinLength is 15</small>
-        }-->
+        @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.descripcionCategoria().touched()) {
+            <small class="invalid">Caracter mínimo 15</small>
+        }
     </mat-form-field>
+
+    <mat-slide-toggle class="estado" [formField]="categoriaForm.$form.estadoCategoria">
+        {{ categoriaForm.$form.estadoCategoria().value() ? 'Activo' : 'Inactivo' }}
+    </mat-slide-toggle>
 
     <button mat-flat-button type="submit" [disabled]="categoriaForm.isInvalid()">
         <span>OK</span>

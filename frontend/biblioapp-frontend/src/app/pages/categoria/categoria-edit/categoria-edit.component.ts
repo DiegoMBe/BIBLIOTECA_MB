@@ -5,12 +5,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CategoriaEditStore } from '../../../store/categoria-edit.store';
 import { CategoriaStore } from '../../../store/categorias.store';
 import { Categoria } from '../../../model/categoria';
 import { CategoriaService } from '../../../services/categoria.service';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   imports: [
@@ -19,6 +21,7 @@ import { CategoriaService } from '../../../services/categoria.service';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
+    MatSlideToggleModule,
     FormField,
     RouterLink
   ],
@@ -35,6 +38,7 @@ export class CategoriaEditComponent {
   private readonly router = inject(Router);
   private readonly categoriaService = inject(CategoriaService);
   private readonly categoriaStore = inject(CategoriaStore);
+  private readonly notificationService = inject(NotificationService);
   
   private readonly $params = toSignal(this.route.params, {initialValue: {}});
   
@@ -68,6 +72,7 @@ export class CategoriaEditComponent {
 
     operation$.subscribe(()=>{
       this.categoriaStore.reload();
+      this.notificationService.notify(isEdit ? 'ACTUALIZADO!!':'CREADO!!');
       this.router.navigate(['pages/categoria']);
     });
   }

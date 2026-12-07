@@ -12,6 +12,9 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { NotificationService } from '../../services/notification.service';
+import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
+import { tap } from 'rxjs';
 
 @Component({
   imports: [
@@ -23,7 +26,8 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     MatSortModule,
     MatIconModule,
     RouterOutlet,
-    RouterLink
+    RouterLink,
+    MatSnackBarModule
 ],
   providers: [CategoriaStore],
   selector: 'app-categoria',
@@ -32,18 +36,26 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 })
 export class CategoriaComponent {
 
-  //private readonly categoriaService = inject(CategoriaService);
+  private readonly categoriaService = inject(CategoriaService);
   //protected categorias: Categoria[] = [];
   //protected categorias = signal<Categoria[]>([]);
   //protected $categorias = toSignal(this.categoriaService.findAll(), {initialValue:[]});
   private readonly categoriaStore = inject(CategoriaStore);
+  private readonly notificationService = inject(NotificationService);
+
   protected $categorias = this.categoriaStore.$categorias;
   protected dataSource = new MatTableDataSource<Categoria>();
   protected displayedColumns: string[] = ['idCategoria','nombreCategoria','descripcionCategoria','estadoCategoria','actions'];
   protected readonly $paginator = viewChild(MatPaginator);
   protected readonly $sort = viewChild(MatSort);
+  private snackBar = inject(MatSnackBar);
 
   constructor(){
+    this.setupTableEffect();
+    this.setupNotificationEffect();
+  }
+
+  private setupTableEffect(){
     effect(() => {
       const data = this.$categorias();
       const p = this.$paginator();
@@ -52,8 +64,47 @@ export class CategoriaComponent {
       this.dataSource.data = data;
       this.dataSource.paginator = p;
       this.dataSource.sort = s;
-    })
+    });
   }
+
+  private setupNotificationEffect(){
+    effect(()=>{
+      const message = this.notificationService.$message();
+      if(message){
+        this.snackBar.open(message, 'INFO', {duration: 3000, horizontalPosition: 'right', verticalPosition: 'top'});
+        this.notificationService.clear();
+      }
+    });
+  }
+
+  delete(idCategoria: number){
+    this.categoriaService.delete(idCategoria).pipe(
+      tap(()=> {
+        this.categoriaStore.reload();
+        this.notificationService.notify('ELIMINADO!!');
+      })
+    ).subscribe();
+  }
+
+  /*constructor(){
+    effect(() => {
+      const data = this.$categorias();
+      const p = this.$paginator();
+      const s = this.$sort();
+
+      this.dataSource.data = data;
+      this.dataSource.paginator = p;
+      this.dataSource.sort = s;
+    });
+
+    effect(()=>{
+      const message = this.notificationService.$message();
+      if(message){
+        this.snackBar.open(message, 'INFO', {duration: 3000, horizontalPosition: 'right', verticalPosition: 'top'});
+        this.notificationService.clear();
+      }
+    });
+  }*/
 
   /*ngOnInit(): void{
     this.categoriaService.findAll().subscribe(data => {
