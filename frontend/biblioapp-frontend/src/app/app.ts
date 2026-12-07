@@ -1,11 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Compb } from './compb/compb';
-import { Compa } from './compa/compa';
-import { CalculatorComponent } from './calculator/calculator';
+import { CategoriaComponent } from './pages/categoria/categoria.component';
 
 @Component({
-  imports: [CalculatorComponent],
+  imports: [CategoriaComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
