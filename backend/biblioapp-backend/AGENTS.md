@@ -35,8 +35,9 @@ Capas: `controller` → `service` → `repo`, con `model` para las entidades JPA
 
 Estado actual:
 
-- `CategoriaRepoImpl` es un stub en memoria (devuelve una `Categoria` fija) y todavía no extiende `JpaRepository`.
-- `Libro` (`@ManyToOne` a `Categoria`) solo existe como entidad: aún no tiene repo, service ni controller.
+- `Categoria`, `Cliente`, `Libro`, `Reserva` y `Usuario` tienen repo, service y controller. Los repos extienden `IGenericRepo` (sobre `JpaRepository`).
+- `CategoriaRepoImpl` quedó como apunte del curso: no es un bean y su contenido está comentado.
+- `LibroServiceImpl` rechaza con `409` un ISBN repetido (se compara sin guiones). La unicidad la controla solo el service, no la base de datos.
 - El código tiene muchos comentarios didácticos en español y alternativas comentadas (formas de inyección, otros estereotipos), que son apuntes del curso. No hay que borrarlos al editar esos archivos salvo que el usuario lo pida.
 
 ## Git
