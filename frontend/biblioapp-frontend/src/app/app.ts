@@ -1,9 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { CategoriaComponent } from './pages/categoria/categoria.component';
+import { LayoutComponent } from './pages/layout/layout.component';
 
 @Component({
-  imports: [CategoriaComponent],
+  imports: [LayoutComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
