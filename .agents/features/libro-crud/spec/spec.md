@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Lista para implementar |
+| **Estado** | Implementada y probada |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `Libro` en `backend/biblioapp-backend` y `frontend/biblioapp-frontend` |
 
@@ -100,21 +100,21 @@ Comportamiento:
 
 Leyenda: `[x]` = comprobado; `[ ]` = pendiente o sin comprobar.
 
-* [ ] Los cinco endpoints responden según el contrato, con los campos bien convertidos entre DTO y entidad.
-* [ ] El backend rechaza con `400` los datos que incumplan las reglas.
-* [ ] El backend responde `404` con un id inexistente.
-* [ ] El backend responde `409` con un ISBN repetido, con una categoría inexistente y al eliminar un libro con reservas.
-* [ ] Se puede editar un libro sin cambiar su ISBN.
-* [ ] Un ISBN que solo difiere en los guiones del de otro libro se rechaza con `409`.
-* [ ] Un `POST` con un `idLibro` existente crea otro libro y no modifica el anterior.
-* [ ] Se puede crear y editar un libro sin URL de foto.
-* [ ] El listado muestra los libros y el nombre de su categoría, con filtro, paginación y ordenamiento.
-* [ ] Se puede crear y editar, y el listado se actualiza después.
-* [ ] El formulario no permite enviar datos que incumplan las reglas, incluido un `disponible` con decimales.
-* [ ] Eliminar pide confirmación antes.
-* [ ] Tras crear, editar o eliminar se muestra un aviso.
-* [ ] Un `409` al guardar o eliminar se avisa en pantalla.
-* [ ] El backend compila y el frontend construye.
+* [x] Los cinco endpoints responden según el contrato, con los campos bien convertidos entre DTO y entidad.
+* [x] El backend rechaza con `400` los datos que incumplan las reglas.
+* [x] El backend responde `404` con un id inexistente.
+* [x] El backend responde `409` con un ISBN repetido, con una categoría inexistente y al eliminar un libro con reservas.
+* [x] Se puede editar un libro sin cambiar su ISBN.
+* [x] Un ISBN que solo difiere en los guiones del de otro libro se rechaza con `409`.
+* [x] Un `POST` con un `idLibro` existente crea otro libro y no modifica el anterior.
+* [x] Se puede crear y editar un libro sin URL de foto.
+* [x] El listado muestra los libros y el nombre de su categoría, con filtro, paginación y ordenamiento.
+* [x] Se puede crear y editar, y el listado se actualiza después.
+* [x] El formulario no permite enviar datos que incumplan las reglas, incluido un `disponible` con decimales.
+* [x] Eliminar pide confirmación antes.
+* [x] Tras crear, editar o eliminar se muestra un aviso.
+* [x] Un `409` al guardar o eliminar se avisa en pantalla.
+* [x] El backend compila y el frontend construye.
 
 ---
 
@@ -122,12 +122,31 @@ Leyenda: `[x]` = comprobado; `[ ]` = pendiente o sin comprobar.
 
 ## Estado
 
-Sin implementar.
+* Backend: hechos los ajustes de `LibroDTO`, las claves nuevas en los tres `messages*.properties`, la unicidad del ISBN y el descarte del `idLibro` al crear. La entidad, el controller y el mapper no se tocaron.
+* Fuera de la lista de cambios: al editar, el service comprueba que la categoría exista. Sin eso la API respondía `500` en vez de `409`.
+* Frontend: implementados modelo, servicio, stores, formulario, listado, alta/edición y rutas.
+* Sin pendientes de la especificación.
 
 ## Archivos creados o modificados
 
-Pendiente.
+Backend (`backend/biblioapp-backend/src/main/`):
+
+* Modificados: `java/com/diegomb/dto/LibroDTO.java`, `java/com/diegomb/repo/ILibroRepo.java`, `java/com/diegomb/service/impl/LibroServiceImpl.java`, `resources/messages.properties`, `resources/messages_en.properties`, `resources/messages_fr.properties`.
+
+Frontend (`frontend/biblioapp-frontend/src/app/`):
+
+* Creados: `model/libro.ts`, `services/libro.service.ts`, `store/libros.store.ts`, `store/libro-edit.store.ts`, `pages/forms/libro.form.ts`, `pages/libro/libro.component.{ts,html,css}`, `pages/libro/libro-edit/libro-edit.component.{ts,html,css}`.
+* Modificados: `app.routes.ts`.
 
 ## Verificación
 
-Pendiente. El backend requiere JDK 25. Probar la API requiere el `.env` del backend y escribe en la base real (Supabase): usar datos de prueba y borrarlos al terminar.
+* Backend: `mvnw.cmd -DskipTests compile` con JDK 25, correcto.
+* Frontend: `npm run build`, correcto. Queda el aviso del presupuesto inicial: 925 kB sobre 500 kB (el límite de error es 1 MB).
+* API: la aplicación real levantada contra una base H2 en memoria (no Supabase ni PostgreSQL), con una prueba temporal fuera del repositorio. Respondieron como se esperaba los cinco endpoints, la conversión de todos los campos, los `400`, `404` y `409`, la unicidad sin guiones en ambos sentidos, el `POST` con un `idLibro` existente y los textos en los tres idiomas. Los criterios marcados del backend se comprobaron así.
+* Pantallas: prueba temporal fuera del repositorio con Vitest y jsdom, con la API simulada. Pasó para el listado (nombres, filtro, ordenamiento y paginación), el selector de categorías, los mensajes del formulario, el alta, la edición, la confirmación al eliminar y los avisos, incluidos los `409`.
+* El usuario probó el CRUD en el navegador y lo dio por bueno; con eso se marcaron los criterios de las pantallas.
+* Sin ejecutar: los tests del repositorio.
+
+El backend requiere JDK 25: con un `JAVA_HOME` anterior la compilación falla con errores de sintaxis.
+
+Probar la API requiere el `.env` del backend y escribe en la base real (Supabase): usar datos de prueba y borrarlos al terminar.

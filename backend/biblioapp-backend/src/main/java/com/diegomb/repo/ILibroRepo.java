@@ -11,4 +11,12 @@ public interface ILibroRepo extends IGenericRepo<Libro, Integer> {
     @Modifying
     @Query("update Libro l set l.disponible = l.disponible - 1 where l.idLibro = :id and l.disponible > 0")
     int descontarEjemplar(@Param("id") Integer id);
+
+    // Unicidad del ISBN: se comparan sin guiones el recibido (ya sin ellos) y los guardados
+    @Query("select count(l) > 0 from Libro l where replace(l.isbn, '-', '') = :isbn")
+    boolean existeIsbn(@Param("isbn") String isbnSinGuiones);
+
+    // Igual que existeIsbn, pero sin contar al libro que se está editando
+    @Query("select count(l) > 0 from Libro l where replace(l.isbn, '-', '') = :isbn and l.idLibro <> :id")
+    boolean existeIsbnEnOtroLibro(@Param("isbn") String isbnSinGuiones, @Param("id") Integer id);
 }

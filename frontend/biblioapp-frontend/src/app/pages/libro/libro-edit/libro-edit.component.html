@@ -1,0 +1,147 @@
+<form [formRoot]="libroForm.$form" class="example-container" (submit)="operate()">
+  <mat-form-field>
+    <mat-label>ID</mat-label>
+    <input matInput placeholder="Id" [formField]="libroForm.$form.idLibro" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>TÍTULO</mat-label>
+    <input matInput placeholder="Título" [formField]="libroForm.$form.tituloLibro" />
+    @if (libroForm.$form.tituloLibro().touched()) {
+      @for (error of libroForm.$form.tituloLibro().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('maxLength') {
+              Caracter máximo 255
+            }
+            @case ('pattern') {
+              No puede contener solo espacios
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>AUTOR</mat-label>
+    <input
+      matInput
+      placeholder="Nombre completo"
+      [formField]="libroForm.$form.nombreCompletoAutor"
+    />
+    @if (libroForm.$form.nombreCompletoAutor().touched()) {
+      @for (error of libroForm.$form.nombreCompletoAutor().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('maxLength') {
+              Caracter máximo 150
+            }
+            @case ('pattern') {
+              No puede contener solo espacios
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>ISBN</mat-label>
+    <input matInput placeholder="ISBN" [formField]="libroForm.$form.isbnLibro" />
+    @if (libroForm.$form.isbnLibro().touched()) {
+      @for (error of libroForm.$form.isbnLibro().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('maxLength') {
+              Caracter máximo 17
+            }
+            @case ('pattern') {
+              Debe tener 10 o 13 caracteres sin contar guiones (X solo al final de los de 10)
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>CATEGORÍA</mat-label>
+    <mat-select [formField]="libroForm.$form.idCategoria">
+      @for (categoria of $categorias(); track categoria.idCategoria) {
+        <mat-option [value]="categoria.idCategoria">{{ categoria.nombreCategoria }}</mat-option>
+      }
+    </mat-select>
+    @if (libroForm.$form.idCategoria().touched()) {
+      @for (error of libroForm.$form.idCategoria().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>URL DE LA FOTO (opcional)</mat-label>
+    <input matInput placeholder="URL" inputmode="url" [formField]="libroForm.$form.foto" />
+    @if (libroForm.$form.foto().touched()) {
+      @for (error of libroForm.$form.foto().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('maxLength') {
+              Caracter máximo 250
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>DISPONIBLES</mat-label>
+    <input matInput type="number" [formField]="libroForm.$form.disponible" />
+    @if (libroForm.$form.disponible().touched()) {
+      @for (error of libroForm.$form.disponible().errors(); track error.kind) {
+        <small class="invalid">
+          @switch (error.kind) {
+            @case ('required') {
+              Es requerido
+            }
+            @case ('min') {
+              No puede ser negativo
+            }
+            @case ('integer') {
+              Debe ser un número entero
+            }
+            @case ('parse') {
+              Debe ser un número
+            }
+          }
+        </small>
+      }
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="libroForm.isInvalid()">
+    <span>OK</span>
+    <mat-icon>done</mat-icon>
+  </button>
+
+  <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/libro">
+    <span>cancel</span>
+    <mat-icon>cancel</mat-icon>
+  </button>
+</form>
