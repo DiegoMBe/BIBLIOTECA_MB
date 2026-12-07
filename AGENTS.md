@@ -11,7 +11,7 @@ App de biblioteca, proyecto del curso Java AI Full Stack de MitoCode. Monorepo g
 | Ruta | Contenido | Detalle |
 |------|-----------|---------|
 | `backend/biblioapp-backend/` | API REST Spring Boot + PostgreSQL (Supabase) | [`backend/biblioapp-backend/AGENTS.md`](backend/biblioapp-backend/AGENTS.md) |
-| `frontend/` | Pendiente (solo `_INIT`). Cuando exista la app en `frontend/<app>/` tendrá su propio `AGENTS.md`, `CLAUDE.md` y `.agents/skills/`, y se enlazará aquí. | — |
+| `frontend/biblioapp-frontend/` | SPA Angular + Angular Material | [`frontend/biblioapp-frontend/AGENTS.md`](frontend/biblioapp-frontend/AGENTS.md) |
 | `_apuntes/` | Notas personales, ignoradas por git. Pueden contener credenciales: nunca agregarlas a un commit. | — |
 | `.agents/skills/` | Skills del monorepo (ver sección Skills). | — |
 
@@ -25,7 +25,7 @@ Aquí solo se registran las **rutas base** de skills. Qué skills existen, para 
 |---------|-----------|
 | raíz | `.agents/skills/` |
 | backend | `backend/biblioapp-backend/.agents/skills/` |
-| frontend | pendiente (`frontend/<app>/.agents/skills/`) |
+| frontend | `frontend/biblioapp-frontend/.agents/skills/` |
 | global (usuario) | `~/.agents/skills/` — aplica en todos los alcances (raíz, backend y frontend) |
 
 ### Cómo funcionan
@@ -45,11 +45,11 @@ Este archivo se carga también cuando se abre un subproyecto (las herramientas l
 
 ### Subagentes
 
-Se tratan igual que las skills, con la misma regla de alcance. Cada subagente es `<ruta base>/<nombre>.md` (frontmatter `name` y `description`; el cuerpo es su prompt de rol). Rutas base: `.agents/subagents/` (raíz), `backend/biblioapp-backend/.agents/subagents/` (backend), `frontend/<app>/.agents/subagents/` (pendiente) y `~/.agents/subagents/` (global). El detalle de cómo invocarlos está en el `AGENTS.md` de cada subproyecto. No se usa `.claude/agents/`.
+Se tratan igual que las skills, con la misma regla de alcance. Cada subagente es `<ruta base>/<nombre>.md` (frontmatter `name` y `description`; el cuerpo es su prompt de rol). Rutas base: `.agents/subagents/` (raíz), `backend/biblioapp-backend/.agents/subagents/` (backend), `frontend/biblioapp-frontend/.agents/subagents/` (frontend) y `~/.agents/subagents/` (global). El detalle de cómo invocarlos está en el `AGENTS.md` de cada subproyecto. No se usa `.claude/agents/`.
 
 ### Features
 
-Especificaciones de trabajo que las skills y los subagentes consumen para implementar código (no son skills ni subagentes). Misma regla de alcance. Cada feature es `<ruta base>/<nombre>/` con `spec/spec.md` (la especificación, fuente de verdad) y `resources/` (diagramas, SQL y demás material de apoyo). Rutas base: `.agents/features/` (raíz), `backend/biblioapp-backend/.agents/features/` (backend), `frontend/<app>/.agents/features/` (pendiente). El detalle de cómo usarlas está en el `AGENTS.md` de cada subproyecto.
+Especificaciones de trabajo que las skills y los subagentes consumen para implementar código (no son skills ni subagentes). Misma regla de alcance. Cada feature es `<ruta base>/<nombre>/` con `spec/spec.md` (la especificación, fuente de verdad) y `resources/` (diagramas, SQL y demás material de apoyo). Rutas base: `.agents/features/` (raíz), `backend/biblioapp-backend/.agents/features/` (backend), `frontend/biblioapp-frontend/.agents/features/` (frontend). El detalle de cómo usarlas está en el `AGENTS.md` de cada subproyecto.
 
 ### Mantenimiento
 

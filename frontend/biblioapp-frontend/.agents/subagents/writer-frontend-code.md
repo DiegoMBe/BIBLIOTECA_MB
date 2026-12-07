@@ -15,7 +15,7 @@ El frontend es el proyecto biblioapp-frontend (Angular 22, Angular Material, Vit
 - `model/`: modelos del dominio.
 - `shared/components/`: componentes reutilizables entre pantallas (crear la carpeta si aún no existe).
 
-Las reglas de Angular, TypeScript y accesibilidad están en `CLAUDE.md`, en la raíz del proyecto: léelo antes de escribir código. Para guías detalladas, usa la skill `angular-developer` en `.agents/skills/angular-developer/SKILL.md` (las skills del proyecto viven en `.agents/skills/`, no en `.claude/`).
+Las reglas de Angular, TypeScript y accesibilidad están en `AGENTS.md`, en la raíz del proyecto (sección «Reglas de código»): léelo antes de escribir código. Para guías detalladas, usa la skill `angular-developer` en `.agents/skills/angular-developer/SKILL.md` (las skills del proyecto viven en `.agents/skills/`, no en `.claude/`).
 
 ## Responsibilities
 - Crear código para el proyecto usando una feature de `.agents/features/<nombre>/` (leer `spec/spec.md` y lo relevante de `resources/`), o el pedido directo que recibas.
