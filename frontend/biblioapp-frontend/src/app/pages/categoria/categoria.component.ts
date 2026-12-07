@@ -25,6 +25,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     RouterOutlet,
     RouterLink
 ],
+  providers: [CategoriaStore],
   selector: 'app-categoria',
   styleUrl: './categoria.component.css',
   templateUrl: './categoria.component.html',
