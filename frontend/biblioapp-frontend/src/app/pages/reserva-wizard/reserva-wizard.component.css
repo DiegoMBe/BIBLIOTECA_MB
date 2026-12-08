@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.titulo {
+  margin: 0 0 8px;
+}
+
+.campo {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.estado {
+  min-height: 1.5em;
+  margin: 4px 0;
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+/* Portada del libro en la lista: rectangular como en el listado (Material la haría redonda) */
+img.portada.portada {
+  width: 40px;
+  height: 56px;
+  border-radius: 4px;
+  object-fit: cover;
+  overflow: hidden; /* Si la URL no carga, el texto alternativo no desborda */
+  background: var(--mat-sys-surface-container-high, #eee);
+}
+
+.sin-portada {
+  color: var(--mat-sys-on-surface-variant, #555);
+}
+
+/* Etiqueta de disponibilidad: icono + texto + color (contraste AA sobre su fondo) */
+.disponibilidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.disponibilidad mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.disponibilidad.alto {
+  color: #1b5e20;
+  background: #e8f5e9;
+}
+
+.disponibilidad.pocos {
+  color: #7a4100;
+  background: #fff3e0;
+}
+
+.disponibilidad.agotado {
+  color: #b71c1c;
+  background: #ffebee;
+}
+
+/* En pantallas pequeñas los botones bajan de línea en vez de salirse */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

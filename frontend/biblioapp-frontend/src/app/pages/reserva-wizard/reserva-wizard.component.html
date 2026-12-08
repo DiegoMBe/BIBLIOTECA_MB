@@ -1,0 +1,182 @@
+<h2 class="titulo">Registrar reserva</h2>
+
+<mat-stepper linear [orientation]="$orientation()">
+  <!-- Paso 1: cliente -->
+  <mat-step label="Cliente" [completed]="$clienteValido()">
+    @if (clienteStore.$loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando clientes" />
+    }
+
+    @if (clienteStore.$error()) {
+      <div class="aviso" role="alert">
+        <span>No se pudieron cargar los clientes</span>
+        <button mat-stroked-button type="button" (click)="clienteStore.reload()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field class="campo">
+        <mat-label>Cliente</mat-label>
+        <input
+          matInput
+          type="text"
+          placeholder="Nombre, apellido o cédula"
+          [value]="$textoCliente()"
+          (input)="onTextoCliente($event)"
+          [matAutocomplete]="auto"
+        />
+        <mat-autocomplete
+          #auto="matAutocomplete"
+          [displayWith]="mostrarCliente"
+          (optionSelected)="onClienteSelected($event)"
+        >
+          @for (cliente of $clientesFiltrados(); track cliente.idCliente) {
+            <mat-option [value]="cliente">{{ mostrarCliente(cliente) }}</mat-option>
+          } @empty {
+            <mat-option disabled>Sin resultados</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    }
+
+    <p class="estado" aria-live="polite">
+      @if (
+        !clienteStore.$loading() && !clienteStore.$error() && clienteStore.$clientes().length === 0
+      ) {
+        No hay clientes registrados
+      }
+    </p>
+
+    <div class="acciones">
+      <button mat-flat-button type="button" matStepperNext [disabled]="!$clienteValido()">
+        <span>Siguiente</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+  </mat-step>
+
+  <!-- Paso 2: libros -->
+  <mat-step label="Libros" [completed]="$librosValidos()">
+    @if (libroStore.$loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando libros" />
+    }
+
+    @if (libroStore.$error()) {
+      <div class="aviso" role="alert">
+        <span>No se pudieron cargar los libros</span>
+        <button mat-stroked-button type="button" (click)="libroStore.reload()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field class="campo">
+        <mat-label>Buscar libro</mat-label>
+        <input
+          matInput
+          type="text"
+          placeholder="Título, autor o ISBN"
+          [value]="$filtroLibros()"
+          (input)="onFiltroLibros($event)"
+        />
+      </mat-form-field>
+
+      <p class="estado" aria-live="polite">
+        <span>Elegidos: {{ $idsLibros().length }} / {{ maxLibros }}</span>
+        @if (!libroStore.$loading() && !$hayLibrosDisponibles()) {
+          <span> — No hay libros con ejemplares disponibles</span>
+        } @else if ($librosFiltrados().length === 0) {
+          <span> — Ningún libro coincide con la búsqueda</span>
+        }
+      </p>
+
+      <mat-selection-list aria-label="Libros a reservar" (selectionChange)="onLibrosChange($event)">
+        @for (libro of $librosFiltrados(); track libro.idLibro) {
+          <mat-list-option
+            lines="3"
+            [value]="libro.idLibro"
+            [selected]="$idsElegidos().has(libro.idLibro)"
+            [disabled]="libroDeshabilitado(libro)"
+          >
+            <!-- Portada en la posición de avatar (como la miniatura del listado de libros) -->
+            @if (libro.foto) {
+              <img
+                matListItemAvatar
+                class="portada"
+                [src]="libro.foto"
+                alt=""
+                width="40"
+                height="56"
+                loading="lazy"
+              />
+            } @else {
+              <mat-icon matListItemIcon class="sin-portada" aria-hidden="true">menu_book</mat-icon>
+            }
+            <span matListItemTitle>{{ libro.tituloLibro }}</span>
+            <span matListItemLine>{{ libro.nombreCompletoAutor }} · ISBN {{ libro.isbnLibro }}</span>
+            <span matListItemLine>
+              <!-- Texto + icono + color: la disponibilidad no depende solo del color (WCAG) -->
+              <span class="disponibilidad" [class]="nivelDisponibilidad(libro)">
+                <mat-icon aria-hidden="true">{{ iconoDisponibilidad(libro) }}</mat-icon>
+                @switch (nivelDisponibilidad(libro)) {
+                  @case ('agotado') {
+                    Sin ejemplares
+                  }
+                  @case ('pocos') {
+                    Quedan {{ libro.disponible }}
+                  }
+                  @default {
+                    {{ libro.disponible }} disponibles
+                  }
+                }
+              </span>
+            </span>
+          </mat-list-option>
+        }
+      </mat-selection-list>
+    }
+
+    <div class="acciones">
+      <button mat-button type="button" matStepperPrevious>
+        <mat-icon>arrow_back</mat-icon>
+        <span>Atrás</span>
+      </button>
+      <button mat-flat-button type="button" matStepperNext [disabled]="!$librosValidos()">
+        <span>Siguiente</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+  </mat-step>
+
+  <!-- Paso 3: confirmar (solo lectura) -->
+  <mat-step label="Confirmar">
+    <h3>Cliente</h3>
+    <p>{{ mostrarCliente($clienteElegido()) }}</p>
+
+    <h3>Libros ({{ $librosElegidos().length }})</h3>
+    <mat-list>
+      @for (libro of $librosElegidos(); track libro.idLibro) {
+        <mat-list-item>
+          <span matListItemTitle>{{ libro.tituloLibro }}</span>
+          <span matListItemLine>{{ libro.nombreCompletoAutor }} · ISBN {{ libro.isbnLibro }}</span>
+        </mat-list-item>
+      }
+    </mat-list>
+
+    @if ($guardando()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Guardando reserva" />
+    }
+
+    <div class="acciones">
+      <button mat-button type="button" matStepperPrevious [disabled]="$guardando()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Atrás</span>
+      </button>
+      <button mat-flat-button type="button" [disabled]="!$puedeGuardar()" (click)="guardar()">
+        <span>Guardar</span>
+        <mat-icon>save</mat-icon>
+      </button>
+    </div>
+  </mat-step>
+</mat-stepper>

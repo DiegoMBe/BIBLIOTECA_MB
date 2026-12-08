@@ -104,9 +104,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Estado actual
 
-- `categoria`, `cliente` y `libro` tienen el CRUD completo. Las opciones del menú Search, Registrar Reserva W. y Reporte aún no tienen ruta.
+- `categoria`, `cliente` y `libro` tienen el CRUD completo. Las opciones del menú Search y Reporte aún no tienen ruta.
+- Registrar Reserva W. abre `pages/reserva-wizard` (`ReservaWizardComponent`): un `mat-stepper` de 3 pasos (cliente, libros, confirmar) que hace un solo `POST /v1/reservas` con `ReservaService`. Es la única ruta con carga diferida (`loadComponent`): con `component` el paquete inicial pasaba el límite de error de 1 MB.
 - El formulario de libro sube la portada (JPEG, PNG o WebP, máx. 2 MB): `LibroService` sobrescribe `save` y `update` para enviar `multipart/form-data`. El listado muestra la miniatura.
-- Las rutas se cargan de forma directa (`component`), todavía sin lazy loading.
+- Las rutas se cargan de forma directa (`component`), todavía sin lazy loading, salvo `pages/reserva-wizard`.
 - `categoria.service.ts` importa `environment.development` directamente, así que el build de producción no usa `environment.ts`. El usuario decidió dejarlo así: no cambiarlo sin que lo pida.
 - Los 2 tests de `app.spec.ts` fallan: no se provee el router y el segundo espera un título que ya no existe.
 - `npm run build` avisa que el paquete inicial supera el presupuesto de 500 kB (el límite de error es 1 MB).
