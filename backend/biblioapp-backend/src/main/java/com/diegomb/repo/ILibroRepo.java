@@ -5,7 +5,13 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface ILibroRepo extends IGenericRepo<Libro, Integer> {
+
+    // Query derivada del nombre: Spring genera "order by idLibro asc".
+    // Sin ORDER BY, PostgreSQL devuelve las filas en orden físico y un UPDATE mueve la fila al final
+    List<Libro> findAllByOrderByIdLibroAsc();
 
     // Descuento atómico: devuelve 0 si ya no quedan ejemplares (evita contadores negativos con reservas simultáneas)
     @Modifying

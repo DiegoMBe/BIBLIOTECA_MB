@@ -22,4 +22,10 @@ public class ClienteServiceImpl extends CRUDImpl<Cliente, Integer> implements IC
     protected IGenericRepo<Cliente, Integer> getRepo() {
         return repo;
     }
+
+    // Ordenado por id: sin orden, el registro editado se iba al final del listado
+    @Override
+    public List<Cliente> findAll() throws Exception {
+        return repo.findAllByOrderByIdClienteAsc();
+    }
 }

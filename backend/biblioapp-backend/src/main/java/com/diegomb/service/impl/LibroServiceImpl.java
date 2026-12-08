@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -47,6 +48,12 @@ public class LibroServiceImpl extends CRUDImpl<Libro, Integer> implements ILibro
     @Override
     protected IGenericRepo<Libro, Integer> getRepo() {
         return repo;
+    }
+
+    // Ordenado por id: sin orden, el registro editado se iba al final del listado
+    @Override
+    public List<Libro> findAll() throws Exception {
+        return repo.findAllByOrderByIdLibroAsc();
     }
 
     // Si no se indican ejemplares al crear, el libro empieza con 10

@@ -25,6 +25,12 @@ public class CategoriaServiceImpl extends CRUDImpl<Categoria, Integer> implement
         return repo;
     }
 
+    // Ordenado por id: sin orden, el registro editado se iba al final del listado
+    @Override
+    public List<Categoria> findAll() throws Exception {
+        return repo.findAllByOrderByIdCategoriaAsc();
+    }
+
     // Aquí ya no son necesario por el extends CRUDImpl<Categoria, Integer>
     /*@Override
     public Categoria save(Categoria categoria) throws Exception {

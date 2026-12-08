@@ -9,6 +9,8 @@ import com.diegomb.service.IUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UsuarioServiceImpl extends CRUDImpl<Usuario, Integer> implements IUsuarioService {
@@ -18,6 +20,12 @@ public class UsuarioServiceImpl extends CRUDImpl<Usuario, Integer> implements IU
     @Override
     protected IGenericRepo<Usuario, Integer> getRepo() {
         return repo;
+    }
+
+    // Ordenado por id: sin orden, el registro editado se iba al final del listado
+    @Override
+    public List<Usuario> findAll() throws Exception {
+        return repo.findAllByOrderByIdUsuarioAsc();
     }
 
     // El id se asigna a mano: save con un id existente haría merge y sobrescribiría al usuario
