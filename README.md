@@ -1,1 +1,89 @@
 # BIBLIOTECA_MB
+
+Sistema de reserva de libros para una biblioteca: categorías, libros, clientes y reservas de uno o más libros.
+Proyecto final del curso **Java AI Full Stack** de MitoCode.
+
+| Capa | Tecnología | Carpeta |
+| --- | --- | --- |
+| Backend | API REST con Spring Boot 4.1.3 y Java 25 | [`backend/biblioapp-backend/`](backend/biblioapp-backend/README.md) |
+| Frontend | SPA con Angular 22 y Angular Material | [`frontend/biblioapp-frontend/`](frontend/biblioapp-frontend/README.md) |
+| Base de datos | PostgreSQL en Supabase | — |
+
+El frontend consume la API con JSON en `http://localhost:9696` y se sirve en `http://localhost:4200`, el único
+origen que permite el CORS del backend.
+
+## Requisitos
+
+- **JDK 25**. Maven no hace falta: el backend trae el wrapper (`mvnw` / `mvnw.cmd`).
+- **Node.js 22** y **npm** (probado con Node 22.23 y npm 10).
+- Una base **PostgreSQL**. El proyecto usa Supabase; una PostgreSQL local también sirve.
+
+## Puesta en marcha
+
+### 1. Base de datos
+
+1. Crea un proyecto en [Supabase](https://supabase.com) (o una base PostgreSQL local).
+2. Obtén la URL JDBC, el usuario y la contraseña. En Supabase: **Connect → JDBC → Session pooler**. El detalle está
+   en el [README del backend](backend/biblioapp-backend/README.md#datos-de-conexión-de-supabase).
+3. No hace falta crear tablas a mano: al arrancar, el backend las crea a partir de las entidades
+   (`ddl-auto: update`).
+
+### 2. Backend
+
+```bash
+cd backend/biblioapp-backend
+cp .env.example .env          # completar DB_URL, DB_USERNAME, DB_PASSWORD y el resto
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+```
+
+- Ejecutar siempre desde `backend/biblioapp-backend`: el `.env` se lee del directorio de arranque.
+- La API queda en `http://localhost:9696`. Para comprobarla: `curl http://localhost:9696/v1/categorias`.
+- Las variables `SUPABASE_*` solo se usan para subir portadas de libros (Supabase Storage).
+- Para registrar reservas tienen que existir antes una categoría, libros, un cliente y el usuario de
+  `RESERVA_ID_USUARIO`. `testdata/` trae datos de ejemplo y el orden para cargarlos:
+  [Poblar datos](backend/biblioapp-backend/README.md#poblar-datos-antes-de-usar-las-reservas).
+
+### 3. Frontend
+
+Con el backend en marcha, en otra terminal:
+
+```bash
+cd frontend/biblioapp-frontend
+npm install
+npm start                     # ng serve
+```
+
+Abrir `http://localhost:4200`. El menú lateral lleva a cada pantalla:
+
+| Opción | Qué hace |
+| --- | --- |
+| Categoria | Listar, registrar, editar y eliminar categorías |
+| Libro | Listar, registrar, editar y eliminar libros (con portada opcional) |
+| Cliente | Listar, registrar, editar y eliminar clientes |
+| Registrar Reserva W. | Asistente de 3 pasos: cliente, uno o más libros y confirmación |
+| Search | Consultar reservas por número, cliente, fechas o libro, con su detalle |
+
+## Endpoints principales
+
+Todos bajo `/v1`. La lista completa está en el [README del backend](backend/biblioapp-backend/README.md#endpoints).
+
+| Recurso | Endpoints |
+| --- | --- |
+| Categorías, libros, clientes | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` en `/v1/categorias`, `/v1/libros`, `/v1/clientes` |
+| Reservas | `POST /v1/reservas` (registrar), `GET /v1/reservas` (listar con fecha, cliente y libros), `GET /v1/reservas/cliente/{idCliente}` (reservas de un cliente) |
+
+## Trabajo asistido por IA
+
+Las specs, subagentes, skills y workflows usados para desarrollar el proyecto son parte del repositorio:
+
+| Qué | Dónde |
+| --- | --- |
+| Instrucciones para los agentes | `AGENTS.md` de la raíz, del backend y del frontend (`CLAUDE.md` los importa) |
+| Specs de features (escritas antes de implementar) | `.agents/features/<nombre>/spec/spec.md`, también dentro de `.agents/` en el backend y el frontend |
+| Subagentes (desarrollo backend, frontend y revisión) | `.agents/subagents/`, `backend/biblioapp-backend/.agents/subagents/`, `frontend/biblioapp-frontend/.agents/subagents/` |
+| Skills y workflows | `.agents/skills/`, `.agents/workflows/` y sus equivalentes en cada subproyecto |
+
+## Seguridad
+
+Las credenciales van solo en `backend/biblioapp-backend/.env`, que está en el `.gitignore`. Al repositorio se sube
+únicamente `.env.example`, con valores ficticios.

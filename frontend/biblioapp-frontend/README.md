@@ -1,59 +1,64 @@
-# BiblioappFrontend
+# biblioapp-frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+SPA de la biblioteca: categorías, libros, clientes y reservas. Está hecha con Angular 22 y Angular Material, y
+consume con JSON la API REST de [`../../backend/biblioapp-backend`](../../backend/biblioapp-backend/README.md).
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- **Node.js 22** y **npm** (probado con Node 22.23 y npm 10).
+- El **backend en marcha** en `http://localhost:9696`: sin él, las pantallas no cargan datos. Cómo levantarlo está
+  en el [README del backend](../../backend/biblioapp-backend/README.md#ejecutar).
 
-```bash
-ng serve
-```
+## Configuración
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La URL de la API está en `src/environments/` (`HOST`, por defecto `http://localhost:9696`). Si el backend corre en
+otra dirección, se cambia ahí.
 
-## Code scaffolding
+El frontend no usa `.env` ni credenciales: todo lo que está en `src/` llega al navegador.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+El backend solo acepta peticiones (CORS) desde `http://localhost:4200`, así que hay que servir el frontend en ese
+puerto, que es el que usa `ng serve` por defecto.
 
-```bash
-ng generate component component-name
-```
+## Ejecutar
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Desde este directorio (`frontend/biblioapp-frontend`):
 
 ```bash
-ng build
+npm install     # la primera vez
+npm start       # ng serve
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Abrir **http://localhost:4200**. La app recarga sola al guardar cambios en `src/`.
 
-## Running unit tests
+## Pantallas
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Se llega a cada una desde el menú lateral:
+
+| Opción del menú | Ruta | Qué hace |
+| --- | --- | --- |
+| Categoria | `pages/categoria` | Listar, registrar, editar y eliminar categorías |
+| Libro | `pages/libro` | Listar, registrar, editar y eliminar libros, con portada opcional (JPEG, PNG o WebP, máx. 2 MB) |
+| Cliente | `pages/cliente` | Listar, registrar, editar y eliminar clientes |
+| Registrar Reserva W. | `pages/reserva-wizard` | Asistente de 3 pasos: elegir el cliente, uno o más libros y confirmar |
+| Search | `pages/search` | Consultar reservas por número, cliente, fechas o libro, con el detalle de cada una |
+
+## Otros comandos
 
 ```bash
-ng test
+npm run build   # build de producción en dist/
+npm test        # tests con Vitest
 ```
 
-## Running end-to-end tests
+## Estructura (`src/app`)
 
-For end-to-end (e2e) testing, run:
+| Carpeta | Contenido |
+| --- | --- |
+| `pages/` | Pantallas; `layout/` es el marco con la barra y el menú lateral |
+| `pages/forms/` | Formularios con Signal Forms y sus validaciones |
+| `services/` | Acceso a la API REST (`GenericService<T>` para los CRUD) |
+| `store/` | Lecturas con `httpResource` |
+| `model/` | Modelos con los mismos nombres de campo que el backend |
+| `shared/components/` | Componentes reutilizables, como el diálogo de confirmación |
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Las instrucciones para agentes de IA están en [`AGENTS.md`](AGENTS.md), y las specs y subagentes del frontend en
+`.agents/`.
