@@ -44,12 +44,20 @@ export class SearchForm {
       case 1:
         return m.idCliente !== null;
       case 2:
-        return fechaValida(m.fechaInicio) && fechaValida(m.fechaFin);
+        // Basta una de las dos fechas; si están las dos, desde no puede ser posterior a hasta
+        return (fechaValida(m.fechaInicio) || fechaValida(m.fechaFin)) && this.rangoFechasValido();
       case 3:
         return conTexto(m.isbn) || conTexto(m.titulo) || conTexto(m.autor);
       default:
         return false;
     }
+  };
+
+  // false solo si hay dos fechas y desde es posterior a hasta
+  readonly rangoFechasValido = (): boolean => {
+    const { fechaInicio, fechaFin } = this.$model();
+    if (!fechaValida(fechaInicio) || !fechaValida(fechaFin)) return true;
+    return fechaInicio.getTime() <= fechaFin.getTime();
   };
 
   // Solo se asigna al elegir una opción del autocompletado (o null al editar el texto)

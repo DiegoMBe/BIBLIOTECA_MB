@@ -115,6 +115,42 @@ describe('SearchComponent', () => {
     expect(filas().length).toBe(1);
   });
 
+  it('busca solo con fecha desde (no envía date2)', async () => {
+    await enPestana(PESTANA_FECHAS);
+    setModel({ fechaInicio: new Date(2026, 11, 7) });
+    expect(search.$puedeBuscar()).toBe(true);
+    await buscar();
+    const req = httpMock.expectOne((r) => r.url === `${RESERVAS_URL}/search/dates`);
+    expect(req.request.params.get('date1')).toBe('2026-12-07');
+    expect(req.request.params.has('date2')).toBe(false);
+    req.flush([reserva(9)]);
+  });
+
+  it('busca solo con fecha hasta (no envía date1)', async () => {
+    await enPestana(PESTANA_FECHAS);
+    setModel({ fechaFin: new Date(2026, 11, 1) });
+    await buscar();
+    const req = httpMock.expectOne((r) => r.url === `${RESERVAS_URL}/search/dates`);
+    expect(req.request.params.has('date1')).toBe(false);
+    expect(req.request.params.get('date2')).toBe('2026-12-01');
+    req.flush([reserva(1)]);
+  });
+
+  it('no deja buscar con una fecha escrita que no se entiende ni con desde posterior a hasta', async () => {
+    await enPestana(PESTANA_FECHAS);
+    setModel({ fechaFin: new Date(2026, 11, 8) });
+    // Texto en desde que el datepicker no pudo convertir (el modelo queda en null)
+    search.onTextoFecha('desde', { target: { value: '31/02/2026' } } as unknown as Event);
+    expect(search.$puedeBuscar()).toBe(false);
+
+    search.onTextoFecha('desde', { target: { value: '' } } as unknown as Event);
+    expect(search.$puedeBuscar()).toBe(true);
+
+    setModel({ fechaInicio: new Date(2026, 11, 9) });
+    expect(search.$puedeBuscar()).toBe(false);
+    expect(search.searchForm.rangoFechasValido()).toBe(false);
+  });
+
   it('busca por libro con POST y envía los campos en blanco como null', async () => {
     await enPestana(PESTANA_LIBRO);
     setModel({ isbn: '  ', titulo: ' soledad ', autor: '' });
@@ -157,8 +193,7 @@ describe('SearchComponent', () => {
     setModel({ idReserva: 0 });
     expect(search.$puedeBuscar()).toBe(false);
     await enPestana(PESTANA_FECHAS);
-    setModel({ fechaInicio: new Date(2026, 11, 1) });
-    expect(search.$puedeBuscar()).toBe(false); // falta el fin
+    expect(search.$puedeBuscar()).toBe(false); // sin ninguna fecha
     await enPestana(PESTANA_LIBRO);
     setModel({ isbn: '   ' });
     expect(search.$puedeBuscar()).toBe(false);
@@ -201,16 +236,16 @@ describe('SearchComponent', () => {
 
   it('un 400 muestra el message del backend', async () => {
     await enPestana(PESTANA_FECHAS);
-    setModel({ fechaInicio: new Date(2026, 11, 8), fechaFin: new Date(2026, 11, 1) });
+    setModel({ fechaInicio: new Date(2026, 11, 1), fechaFin: new Date(2026, 11, 8) });
     await buscar();
     httpMock
       .expectOne((r) => r.url === `${RESERVAS_URL}/search/dates`)
       .flush(
-        { message: 'FECHA INICIAL POSTERIOR A LA FECHA FINAL' },
+        { message: 'INVALID VALUE FOR date1: 2026-13-01' },
         { status: 400, statusText: 'Bad Request' },
       );
     await fixture.whenStable();
-    expect(notify).toHaveBeenCalledWith('FECHA INICIAL POSTERIOR A LA FECHA FINAL');
+    expect(notify).toHaveBeenCalledWith('INVALID VALUE FOR date1: 2026-13-01');
   });
 
   it('Limpiar vacía el formulario y la tabla, y cancela un POST en curso', async () => {

@@ -26,11 +26,12 @@ export class ReservaService extends GenericService<Reserva> {
     return { url: `${this.url}/cliente/${idCliente}` };
   }
 
-  // Fechas en formato yyyy-MM-dd; el backend incluye los dos días completos
-  byDatesRequest(date1: string, date2: string): HttpResourceRequest {
-    return {
-      url: `${this.url}/search/dates`,
-      params: new HttpParams().set('date1', date1).set('date2', date2),
-    };
+  // Fechas en formato yyyy-MM-dd; el backend incluye los días completos. Puede faltar una de las dos
+  // (solo desde = de ahí en adelante; solo hasta = de ahí hacia atrás): la que falta no se envía
+  byDatesRequest(date1: string | null, date2: string | null): HttpResourceRequest {
+    let params = new HttpParams();
+    if (date1) params = params.set('date1', date1);
+    if (date2) params = params.set('date2', date2);
+    return { url: `${this.url}/search/dates`, params };
   }
 }

@@ -12,4 +12,5 @@ export class LibroReservado {
   titulo: string;
   autor: string;
   isbn: string;
+  foto?: string; // URL de la portada; la API la omite si el libro no tiene
 }

@@ -25,6 +25,22 @@
   width: 100%;
 }
 
+.fechas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.fechas .campo {
+  flex: 1 1 220px;
+}
+
+.error-fechas {
+  min-height: 1.5em;
+  margin: 4px 0 0;
+  color: var(--mat-sys-error, #b3261e);
+}
+
 .acciones {
   display: flex;
   gap: 12px;

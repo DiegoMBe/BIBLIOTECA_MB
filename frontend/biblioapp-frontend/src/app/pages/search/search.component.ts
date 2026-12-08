@@ -16,7 +16,6 @@ import {
   MatAutocompleteSelectedEvent,
 } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,6 +31,7 @@ import { Cliente } from '../../model/cliente';
 import { ConsultaReserva } from '../../model/consulta-reserva';
 import { FilterReserva } from '../../model/filter-reserva';
 import { NotificationService } from '../../services/notification.service';
+import { provideDatepickerEs } from '../../shared/datepicker/datepicker-es';
 import { ClienteStore } from '../../store/clientes.store';
 import { SearchStore } from '../../store/search.store';
 import { SearchForm } from '../forms/search.form';
@@ -67,7 +67,8 @@ const textoONull = (valor: string) => (valor.trim() ? valor.trim() : null);
     MatSortModule,
     MatSnackBarModule,
   ],
-  providers: [SearchForm, SearchStore, ClienteStore, provideNativeDateAdapter()],
+  // provideDatepickerEs(): calendario en español y fechas en formato dd/MM/yyyy
+  providers: [SearchForm, SearchStore, ClienteStore, provideDatepickerEs()],
   selector: 'app-search',
   styleUrl: './search.component.css',
   templateUrl: './search.component.html',
@@ -84,9 +85,26 @@ export class SearchComponent {
   // Pestaña activa: decide qué búsqueda hace Buscar
   protected readonly $pestana = signal(PESTANA_NUMERO);
 
-  protected readonly $puedeBuscar = computed(
-    () => this.searchForm.pestanaValida(this.$pestana()) && !this.searchStore.$loading(),
+  // ---- Fechas ----
+  // Texto escrito en cada campo: si hay texto pero el datepicker no lo entendió (valor null),
+  // la fecha es inválida y no se puede buscar (sin esto se buscaría como si el campo estuviera vacío)
+  protected readonly $textoDesde = signal('');
+  protected readonly $textoHasta = signal('');
+
+  protected readonly $desdeInvalida = computed(
+    () => this.$textoDesde().trim() !== '' && this.searchForm.$model().fechaInicio === null,
   );
+  protected readonly $hastaInvalida = computed(
+    () => this.$textoHasta().trim() !== '' && this.searchForm.$model().fechaFin === null,
+  );
+
+  protected readonly $puedeBuscar = computed(() => {
+    const pestana = this.$pestana();
+    if (pestana === PESTANA_FECHAS && (this.$desdeInvalida() || this.$hastaInvalida())) {
+      return false;
+    }
+    return this.searchForm.pestanaValida(pestana) && !this.searchStore.$loading();
+  });
 
   // ---- Cliente (mismo patrón que el paso 1 del wizard) ----
   protected readonly $textoCliente = signal('');
@@ -200,6 +218,7 @@ export class SearchComponent {
         this.searchStore.searchByCliente(m.idCliente);
         break;
       case PESTANA_FECHAS:
+        // La fecha que falta va como null y no se envía
         this.searchStore.searchByDates(this.formatear(m.fechaInicio), this.formatear(m.fechaFin));
         break;
       case PESTANA_LIBRO:
@@ -210,9 +229,16 @@ export class SearchComponent {
     }
   }
 
+  onTextoFecha(campo: 'desde' | 'hasta', event: Event) {
+    const texto = (event.target as HTMLInputElement).value;
+    (campo === 'desde' ? this.$textoDesde : this.$textoHasta).set(texto);
+  }
+
   limpiar() {
     this.searchForm.reset();
     this.$textoCliente.set('');
+    this.$textoDesde.set('');
+    this.$textoHasta.set('');
     this.searchStore.clear();
   }
 
@@ -224,7 +250,8 @@ export class SearchComponent {
     });
   }
 
-  private formatear(fecha: Date) {
-    return formatDate(fecha, 'yyyy-MM-dd', this.locale);
+  // Formato que espera el backend (yyyy-MM-dd); null si no hay fecha
+  private formatear(fecha: Date | null) {
+    return fecha ? formatDate(fecha, 'yyyy-MM-dd', this.locale) : null;
   }
 }

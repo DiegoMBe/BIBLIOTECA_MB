@@ -59,16 +59,47 @@
 
     <mat-tab label="Fechas">
       <div class="pestana">
-        <mat-form-field class="campo">
-          <mat-label>Rango de fechas</mat-label>
-          <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate placeholder="Desde" [formField]="searchForm.$form.fechaInicio" />
-            <input matEndDate placeholder="Hasta" [formField]="searchForm.$form.fechaFin" />
-          </mat-date-range-input>
-          <mat-hint>DD/MM/AAAA – DD/MM/AAAA, ambos días incluidos</mat-hint>
-          <mat-datepicker-toggle matIconSuffix [for]="picker" />
-          <mat-date-range-picker #picker />
-        </mat-form-field>
+        <!-- Dos selectores independientes (no un rango): se puede buscar solo con desde o solo con hasta.
+             Al hacer clic en el campo se abre el calendario; también se puede escribir la fecha -->
+        <div class="fechas">
+          <mat-form-field class="campo">
+            <mat-label>Desde</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerDesde"
+              [max]="searchForm.$model().fechaFin"
+              placeholder="dd/mm/aaaa"
+              [formField]="searchForm.$form.fechaInicio"
+              (input)="onTextoFecha('desde', $event)"
+              (click)="pickerDesde.open()"
+            />
+            <mat-hint>Vacío: sin límite inicial</mat-hint>
+            <mat-datepicker-toggle matIconSuffix [for]="pickerDesde" />
+            <mat-datepicker #pickerDesde />
+          </mat-form-field>
+          <mat-form-field class="campo">
+            <mat-label>Hasta</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerHasta"
+              [min]="searchForm.$model().fechaInicio"
+              placeholder="dd/mm/aaaa"
+              [formField]="searchForm.$form.fechaFin"
+              (input)="onTextoFecha('hasta', $event)"
+              (click)="pickerHasta.open()"
+            />
+            <mat-hint>Vacío: sin límite final</mat-hint>
+            <mat-datepicker-toggle matIconSuffix [for]="pickerHasta" />
+            <mat-datepicker #pickerHasta />
+          </mat-form-field>
+        </div>
+        <p class="error-fechas" role="alert">
+          @if ($desdeInvalida() || $hastaInvalida()) {
+            Escribe la fecha como dd/mm/aaaa (por ejemplo, 01/12/2026)
+          } @else if (!searchForm.rangoFechasValido()) {
+            La fecha desde no puede ser posterior a la fecha hasta
+          }
+        </p>
       </div>
     </mat-tab>
 

@@ -64,7 +64,7 @@ export class SearchStore {
     this.buscarGet(this.reservaService.byClienteRequest(idCliente), { tipo: 'cliente' });
   }
 
-  searchByDates(date1: string, date2: string) {
+  searchByDates(date1: string | null, date2: string | null) {
     this.buscarGet(this.reservaService.byDatesRequest(date1, date2), { tipo: 'fechas' });
   }
 
