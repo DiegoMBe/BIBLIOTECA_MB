@@ -60,6 +60,7 @@ export class LibroComponent {
   protected readonly dataSource = new MatTableDataSource<LibroRow>();
   protected readonly displayedColumns: string[] = [
     'idLibro',
+    'foto',
     'tituloLibro',
     'nombreCompletoAutor',
     'isbnLibro',

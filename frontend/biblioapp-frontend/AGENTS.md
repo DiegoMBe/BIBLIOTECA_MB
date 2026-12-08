@@ -104,6 +104,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Estado actual
 
 - `categoria`, `cliente` y `libro` tienen el CRUD completo. Las opciones del menú Search, Registrar Reserva W. y Reporte aún no tienen ruta.
+- El formulario de libro sube la portada (JPEG, PNG o WebP, máx. 2 MB): `LibroService` sobrescribe `save` y `update` para enviar `multipart/form-data`. El listado muestra la miniatura.
 - Las rutas se cargan de forma directa (`component`), todavía sin lazy loading.
 - `categoria.service.ts` importa `environment.development` directamente, así que el build de producción no usa `environment.ts`. El usuario decidió dejarlo así: no cambiarlo sin que lo pida.
 - Los 2 tests de `app.spec.ts` fallan: no se provee el router y el segundo espera un título que ya no existe.

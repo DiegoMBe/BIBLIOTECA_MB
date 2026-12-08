@@ -99,21 +99,40 @@
     }
   </mat-form-field>
 
-  <mat-form-field>
-    <mat-label>URL DE LA FOTO (opcional)</mat-label>
-    <input matInput placeholder="URL" inputmode="url" [formField]="libroForm.$form.foto" />
-    @if (libroForm.$form.foto().touched()) {
-      @for (error of libroForm.$form.foto().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('maxLength') {
-              Caracter máximo 250
-            }
-          }
-        </small>
-      }
+  <div class="foto">
+    @if ($preview()) {
+      <img
+        class="foto-preview"
+        [src]="$preview()"
+        [alt]="$file() ? 'Vista previa de la nueva portada' : 'Portada actual del libro'"
+      />
     }
-  </mat-form-field>
+
+    <input
+      #fileInput
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      (change)="onFileSelected($event)"
+    />
+    <button
+      mat-stroked-button
+      type="button"
+      aria-describedby="foto-ayuda foto-error"
+      (click)="fileInput.click()"
+    >
+      <mat-icon>upload</mat-icon>
+      <span>{{ $preview() ? 'Cambiar foto' : 'Elegir foto' }}</span>
+    </button>
+
+    <small id="foto-ayuda">JPEG, PNG o WebP, máx. 2 MB (opcional)</small>
+    <small aria-live="polite">
+      @if ($file(); as file) {
+        Archivo elegido: {{ file.name }}
+      }
+    </small>
+    <small id="foto-error" class="invalid" role="alert">{{ $fileError() }}</small>
+  </div>
 
   <mat-form-field>
     <mat-label>DISPONIBLES</mat-label>
@@ -140,7 +159,11 @@
     }
   </mat-form-field>
 
-  <button mat-flat-button type="submit" [disabled]="libroForm.isInvalid()">
+  <button
+    mat-flat-button
+    type="submit"
+    [disabled]="libroForm.isInvalid() || $fileError() !== '' || $guardando()"
+  >
     <span>OK</span>
     <mat-icon>done</mat-icon>
   </button>

@@ -17,6 +17,24 @@
       <td mat-cell *matCellDef="let row">{{ row.idLibro }}</td>
     </ng-container>
 
+    <ng-container matColumnDef="foto">
+      <th mat-header-cell *matHeaderCellDef>Portada</th>
+      <td mat-cell *matCellDef="let row">
+        @if (row.foto) {
+          <img
+            class="portada"
+            [src]="row.foto"
+            [alt]="'Portada de ' + row.tituloLibro"
+            width="40"
+            height="56"
+            loading="lazy"
+          />
+        } @else {
+          <mat-icon aria-hidden="false" role="img" aria-label="Sin portada">menu_book</mat-icon>
+        }
+      </td>
+    </ng-container>
+
     <ng-container matColumnDef="tituloLibro">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
       <td mat-cell *matCellDef="let row">{{ row.tituloLibro }}</td>
@@ -61,7 +79,7 @@
 
     <!-- Row shown when there is no matching data. -->
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell" colspan="7">No data matching the filter "{{ input.value }}"</td>
+      <td class="mat-cell" colspan="8">No data matching the filter "{{ input.value }}"</td>
     </tr>
   </table>
 

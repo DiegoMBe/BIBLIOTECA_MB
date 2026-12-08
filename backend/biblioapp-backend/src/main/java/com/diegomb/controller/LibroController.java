@@ -8,8 +8,10 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -38,17 +40,32 @@ public class LibroController {
         return ResponseEntity.ok(this.convertToDto(libro));
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LibroDTO> save(@Valid @RequestBody LibroDTO dto) throws Exception {
         Libro libro = this.convertToEntity(dto);
         Libro obj = service.save(libro);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(obj.getIdLibro()).toUri();
-        return ResponseEntity.created(location).build();
+        return this.created(obj);
     }
 
-    @PutMapping("/{id}")
+    // Misma ruta que save: Spring elige el método según el Content-Type de la petición
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<LibroDTO> saveWithPhoto(@Valid @RequestPart("libro") LibroDTO dto,
+                                                  @RequestPart(value = "file", required = false) MultipartFile file) throws Exception {
+        Libro obj = service.saveWithPhoto(this.convertToEntity(dto), file);
+        return this.created(obj);
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LibroDTO> update(@PathVariable Integer id, @Valid @RequestBody LibroDTO dto) throws Exception {
         Libro obj = service.update(id, this.convertToEntity(dto));
+        return ResponseEntity.ok(this.convertToDto(obj));
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<LibroDTO> updateWithPhoto(@PathVariable Integer id,
+                                                    @Valid @RequestPart("libro") LibroDTO dto,
+                                                    @RequestPart(value = "file", required = false) MultipartFile file) throws Exception {
+        Libro obj = service.updateWithPhoto(id, this.convertToEntity(dto), file);
         return ResponseEntity.ok(this.convertToDto(obj));
     }
 
@@ -73,6 +90,11 @@ public class LibroController {
         entityModel.add(link3.withRel("change-language-ES"));
 
         return entityModel;
+    }
+
+    private ResponseEntity<LibroDTO> created(Libro obj) {
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(obj.getIdLibro()).toUri();
+        return ResponseEntity.created(location).build();
     }
 
     private Libro convertToEntity(LibroDTO dto) {

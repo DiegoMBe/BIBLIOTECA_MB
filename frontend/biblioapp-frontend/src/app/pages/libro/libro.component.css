@@ -2,6 +2,13 @@ table {
   width: 100%;
 }
 
+.portada {
+  display: block;
+  object-fit: cover;
+  overflow: hidden; /* Si la URL no carga, el texto alternativo no desborda la celda */
+  margin: 4px 0;
+}
+
 .mat-mdc-form-field {
   font-size: 14px;
   width: 100%;

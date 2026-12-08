@@ -3,7 +3,10 @@ package com.diegomb.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -99,6 +102,30 @@ public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler
                 .collect(Collectors.joining(", ")); // Programación funcional
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    // Archivo o petición por encima de los límites de spring.servlet.multipart, o cuerpo multipart mal formado.
+    // Se captura la clase padre: con resolve-lazily Spring no lanza MaxUploadSizeExceededException (su subclase),
+    // sino una MultipartException que la envuelve
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<CustomErrorTemplate> handleMultipartException(MultipartException ex, WebRequest request) {
+        log.warn("Invalid multipart request: {}", ex.getMostSpecificCause().getMessage());
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "INVALID MULTIPART REQUEST OR UPLOAD SIZE EXCEEDED", request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<CustomErrorTemplate> handleMissingServletRequestPartException(MissingServletRequestPartException ex, WebRequest request) {
+        String msg = "MISSING REQUEST PART: " + ex.getRequestPartName();
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, WebRequest request) {
+        String msg = "UNSUPPORTED MEDIA TYPE: " + ex.getContentType();
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(error);
     }
 
     /*// También es válido como handleMethodArgumentNotValidException

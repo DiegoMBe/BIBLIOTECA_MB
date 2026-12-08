@@ -21,7 +21,7 @@ En Windows se usa `mvnw.cmd`. No hay linter configurado.
 
 ## Configuración y credenciales
 
-- `src/main/resources/application.yaml` importa `.env` (`spring.config.import: optional:file:.env[.properties]`) y lee de ahí `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. El `.env` tiene que estar en el directorio desde donde se arranca la app (este mismo directorio). La plantilla es `.env.example`, que solo debe tener valores ficticios.
+- `src/main/resources/application.yaml` importa `.env` (`spring.config.import: optional:file:.env[.properties]`) y lee de ahí `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RESERVA_ID_USUARIO`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_BUCKET`. Por decisión del usuario, esas variables se manejan solo en el `.env`: el yaml no lleva valores por defecto. El `.env` tiene que estar en el directorio desde donde se arranca la app (este mismo directorio). La plantilla es `.env.example`, que solo debe tener valores ficticios.
 - La base de datos es PostgreSQL (Supabase). Con `ddl-auto: update`, Hibernate crea las tablas y columnas que falten a partir de las entidades. Si no hay `.env` o la BD no es accesible, la app no arranca y el test `contextLoads` (`@SpringBootTest`) falla.
 
 ## Arquitectura (`com.diegomb`)
@@ -38,6 +38,8 @@ Estado actual:
 - `Categoria`, `Cliente`, `Libro`, `Reserva` y `Usuario` tienen repo, service y controller. Los repos extienden `IGenericRepo` (sobre `JpaRepository`).
 - `CategoriaRepoImpl` quedó como apunte del curso: no es un bean y su contenido está comentado.
 - `LibroServiceImpl` rechaza con `409` un ISBN repetido (se compara sin guiones). La unicidad la controla solo el service, no la base de datos.
+- `POST /v1/libros` y `PUT /v1/libros/{id}` aceptan `application/json` y `multipart/form-data` (partes `libro` y `file`). La portada se sube desde `LibroServiceImpl` a un bucket público de Supabase Storage (variables `SUPABASE_*` del `.env`; detalle en el `README.md`). Las fotos reemplazadas no se borran.
+- `spring.servlet.multipart.resolve-lazily: true` es necesario para que el `400` por tamaño lleve cabeceras CORS: no quitarlo.
 - El código tiene muchos comentarios didácticos en español y alternativas comentadas (formas de inyección, otros estereotipos), que son apuntes del curso. No hay que borrarlos al editar esos archivos salvo que el usuario lo pida.
 
 ## Git

@@ -8,6 +8,7 @@ Java 25, y guarda los datos en PostgreSQL (Supabase).
 - **JDK 25** (`java -version` debe mostrar 25). No hace falta instalar Maven: el proyecto incluye el wrapper
   (`mvnw` / `mvnw.cmd`).
 - Una base de datos **PostgreSQL** accesible (el proyecto usa Supabase).
+- Para subir portadas de libros, un bucket público en **Supabase Storage** (ver "Portadas de los libros").
 
 ## Configuración
 
@@ -17,14 +18,18 @@ Java 25, y guarda los datos en PostgreSQL (Supabase).
    cp .env.example .env
    ```
 
-2. Completa `.env` con los datos de tu base de datos:
+2. Completa `.env`. Todas las variables son obligatorias: `application.yaml` no tiene valores por defecto, así que
+   si falta alguna la app no arranca.
 
    | Variable | Descripción | Ejemplo |
    | --- | --- | --- |
    | `DB_URL` | URL JDBC de PostgreSQL | `jdbc:postgresql://host:5432/postgres` |
    | `DB_USERNAME` | Usuario de la BD | `usuario` |
    | `DB_PASSWORD` | Contraseña de la BD | `password` |
-   | `RESERVA_ID_USUARIO` | Id del usuario que registra las reservas (opcional, por defecto `1`) | `1` |
+   | `RESERVA_ID_USUARIO` | Id del usuario que registra las reservas | `1` |
+   | `SUPABASE_URL` | URL del proyecto de Supabase (solo para subir portadas) | `https://tu-proyecto.supabase.co` |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Clave `service_role` del proyecto (solo para subir portadas) | `clave-service-role-ficticia` |
+   | `SUPABASE_BUCKET` | Bucket de las portadas | `photos` |
 
    `.env` está en el `.gitignore`: nunca lo subas al repositorio.
 
@@ -65,7 +70,10 @@ lo mapea así:
 | `DB_URL` | `spring.datasource.url` |
 | `DB_USERNAME` | `spring.datasource.username` |
 | `DB_PASSWORD` | `spring.datasource.password` |
-| `RESERVA_ID_USUARIO` | `biblioapp.reserva.id-usuario-por-defecto` (por defecto `1`) |
+| `RESERVA_ID_USUARIO` | `biblioapp.reserva.id-usuario-por-defecto` |
+| `SUPABASE_URL` | `supabase.url` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `supabase.key` |
+| `SUPABASE_BUCKET` | `supabase.bucket` |
 
 El `.env` se busca en el **directorio desde donde se arranca la app**, así que hay que ejecutar `mvnw` desde
 `backend/biblioapp-backend`. Como el import es `optional`, si no se encuentra el `.env` no da un error claro: la app
@@ -104,7 +112,7 @@ Todos están versionados bajo `/v1`:
 | Recurso | Ruta | Operaciones |
 | --- | --- | --- |
 | Categorías | `/v1/categorias` | CRUD + `/hateoas/{id}` |
-| Libros | `/v1/libros` | CRUD + `/hateoas/{id}` |
+| Libros | `/v1/libros` | CRUD + `/hateoas/{id}`; `POST` y `PUT` admiten también `multipart/form-data` para subir la portada |
 | Clientes | `/v1/clientes` | CRUD + `/hateoas/{id}` |
 | Usuarios | `/v1/usuarios` | CRUD + `/hateoas/{id}` (el `idUsuario` se envía en el `POST`) |
 | Reservas | `/v1/reservas` | `POST`, `GET`, `GET /{id}`, `GET /cliente/{idCliente}`, `GET /hateoas/{id}` |
@@ -121,10 +129,71 @@ curl -X POST http://localhost:9696/v1/reservas \
 Responde `201 Created` con la cabecera `Location` hacia la reserva nueva. Los errores devuelven un JSON con
 `datetime`, `message` y `details`.
 
+## Portadas de los libros
+
+`POST /v1/libros` y `PUT /v1/libros/{id}` aceptan dos formatos, con las mismas respuestas:
+
+- `application/json`: el libro en el cuerpo. La portada es la URL que venga en `foto`.
+- `multipart/form-data`: permite subir el archivo. El backend lo guarda en Supabase Storage y deja su URL pública
+  en `foto`.
+
+| Parte | Tipo | Obligatoria | Descripción |
+| --- | --- | --- | --- |
+| `libro` | `application/json` | sí | El mismo JSON del libro. Sin ese content type responde `415` |
+| `file` | JPEG, PNG o WebP, máximo 2 MB | no | Foto de portada. El tipo se detecta por el contenido, no por el nombre |
+
+### Preparar Supabase Storage (una sola vez)
+
+1. En el panel del proyecto: **Storage → New bucket**, nombre `photos`, con **Public bucket** activado.
+2. En **Project Settings → API Keys**, copia la clave `service_role`. Es secreta: va solo en el `.env`, nunca en
+   git ni en el frontend.
+3. Completa en el `.env` `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, y reinicia la app.
+
+Las variables `SUPABASE_*` deben existir para que la app arranque. Si `SUPABASE_URL` o `SUPABASE_SERVICE_ROLE_KEY`
+están vacías, se pueden guardar libros sin archivo y solo la subida responde `500`.
+
+### Ejemplo
+
+Con el libro guardado en un archivo `mi-libro.json` (en PowerShell usa `curl.exe`):
+
+```json
+{
+  "idCategoria": 1,
+  "tituloLibro": "Cien años de soledad",
+  "nombreCompletoAutor": "Gabriel García Márquez",
+  "isbnLibro": "978-0-30-747472-8",
+  "disponible": 10
+}
+```
+
+```bash
+# Alta con portada
+curl -i -X POST http://localhost:9696/v1/libros \
+  -F "libro=@mi-libro.json;type=application/json" \
+  -F "file=@portada.jpg"
+
+# Reemplazar la portada del libro 1
+curl -i -X PUT http://localhost:9696/v1/libros/1 \
+  -F "libro=@mi-libro.json;type=application/json" \
+  -F "file=@portada-nueva.png"
+```
+
+- Un `PUT` sin `file` y sin el campo `foto` **borra la portada**: para conservarla, reenvía en `foto` la URL que
+  devuelve el `GET`.
+- Las fotos reemplazadas y las de libros eliminados se quedan en el bucket.
+
+| Respuesta | Caso |
+| --- | --- |
+| `400` | Archivo de formato no admitido o mayor de 2 MB, falta la parte `libro` o el libro no es válido |
+| `404` | El libro del `PUT` no existe |
+| `409` | ISBN repetido o categoría inexistente (no se sube nada) |
+| `415` | Content type no soportado |
+| `500` | Supabase falla o tarda demasiado, o falta configurarlo |
+
 ## Poblar datos antes de usar las reservas
 
 Una reserva necesita que ya existan **un cliente**, **libros con ejemplares disponibles** (que a su vez necesitan
-una **categoría**) y **el usuario por defecto** (`RESERVA_ID_USUARIO`, por defecto `1`). Si falta alguno, el
+una **categoría**) y **el usuario por defecto** (`RESERVA_ID_USUARIO` del `.env`). Si falta alguno, el
 `POST /v1/reservas` responde `404` (cliente o libro) o `500` (usuario por defecto). Y si no hay reservas, las
 consultas devuelven una lista vacía.
 
@@ -160,7 +229,7 @@ la app en ejecución, en este orden**, enviando cada elemento del arreglo por se
    ```
 
    `idUsuario` se asigna a mano (no lo genera la BD) y debe coincidir con `RESERVA_ID_USUARIO` del `.env`
-   (por defecto `1`), porque las reservas se registran a nombre de ese usuario.
+   (`1` en `.env.example`), porque las reservas se registran a nombre de ese usuario.
 
 **Marcadores de FK:** los ids que genera la BD no se conocen de antemano, así que los archivos los referencian por
 posición. `"{{idCategoria:2}}"` es el id del **2.º elemento** de `categoria.json` una vez insertado. Antes de enviar
@@ -201,12 +270,46 @@ Tenlo en cuenta:
   responde `409`. Consulta primero el `GET` de cada recurso.
 - **Cada reserva descuenta 1 ejemplar** de cada libro (`disponible`, 10 al crear el libro). Con `0` el libro no se
   puede reservar (`409 LIBRO NO DISPONIBLE`). Para reponer ejemplares, haz un `PUT /v1/libros/{id}` con el JSON
-  completo y el nuevo `"disponible"`.
+  completo y el nuevo `"disponible"`. Reenvía también `foto` con la URL que devuelve el `GET`: si falta, se borra
+  la portada.
 - **Las reservas no se pueden borrar ni editar por la API** (`405`): quedaron fuera de la feature `consult-reserva`.
   Para limpiar datos de prueba hay que hacerlo en la BD.
 - También puedes pedirle a un agente de IA que ejecute el workflow `generate-full-entity-flow` (ver abajo), que
   resuelve los marcadores y hace los `POST` en orden. Por regla carga categorías, libros y clientes; `Usuario` y
   `Reserva` están excluidos del workflow y solo se cargan si se le pide explícitamente.
+
+### Catálogo de portadas de libros
+
+`testdata/photo_libros/` tiene 10 portadas de ejemplo en PNG. Se suben **después** de cargar los libros: `N.png` va
+al libro con `idLibro` `N`.
+
+| Archivo | Título en la portada | Archivo | Título en la portada |
+| --- | --- | --- | --- |
+| `1.png` | El último dragón | `6.png` | Contigo siempre |
+| `2.png` | Colonia orbital | `7.png` | Inteligencia artificial |
+| `3.png` | El bosque silencioso | `8.png` | Cocina saludable |
+| `4.png` | Pequeños hábitos, grandes cambios | `9.png` | El viaje del héroe |
+| `5.png` | El secreto de Machu Picchu | `10.png` | Filosofía para todos |
+
+Los títulos y autores de las portadas **no coinciden** con los de `libro.json`: son imágenes de relleno y subirlas
+no cambia los datos del libro. Además, `libro.json` trae 9 libros, así que para usar `10.png` hace falta crear uno
+más.
+
+**Pasos para subirlas con ayuda de una IA:**
+
+1. Completa la configuración de "Preparar Supabase Storage" y arranca el backend.
+2. Comprueba que los libros ya existen (`GET /v1/libros`).
+3. Abre el proyecto con tu agente de IA y pídele, por ejemplo:
+
+   > Sube las portadas de `backend/biblioapp-backend/testdata/photo_libros` a los libros: `N.png` al libro con
+   > `idLibro` `N`. Haz un `PUT` multipart por libro reenviando sus datos actuales sin cambiarlos, y al final
+   > comprueba que cada URL de `foto` abre la imagen y que los demás campos siguen igual.
+
+4. Antes de ejecutar, revisa la correspondencia que proponga. Si tus ids no van del 1 al 10, indícale qué imagen va
+   en cada libro.
+5. Recarga el listado de libros en el frontend para verlas.
+
+Repetir la carga sube archivos nuevos: las portadas anteriores se quedan en el bucket sin usarse.
 
 ## Trabajo con IA (`.agents/`)
 
