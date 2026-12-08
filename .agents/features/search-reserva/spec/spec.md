@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Ready |
+| **Status** | Done |
 | **Date** | 2026-12-08 |
 | **Scope** | raíz: `biblioapp-backend` + `biblioapp-frontend` |
 | **Affects** | Backend: `repo/IReservaRepo`, `service/IReservaService`, `service/impl/ReservaServiceImpl`, `controller/ReservaController`, `exception/ResponseExceptionHandler`. Frontend: `model/`, `services/reserva.service.ts`, `store/`, `pages/forms/`, `pages/search/`, `app.routes.ts` y el `AGENTS.md` del frontend |
@@ -359,44 +359,44 @@ En `search.component.spec.ts`, con la API simulada por `HttpTestingController` (
 
 Backend (probado con `curl` contra la app levantada):
 
-* [ ] `./mvnw -DskipTests compile` pasa.
-* [ ] `GET /v1/reservas/search/dates?date1=<d>&date2=<d>` con el mismo día devuelve las reservas de ese día,
+* [x] `./mvnw -DskipTests compile` pasa.
+* [x] `GET /v1/reservas/search/dates?date1=<d>&date2=<d>` con el mismo día devuelve las reservas de ese día,
   incluidas las registradas después del mediodía.
-* [ ] Un rango que incluye varias reservas las devuelve ordenadas de la más reciente a la más antigua.
-* [ ] `date1 > date2` devuelve `400` con `FECHA INICIAL POSTERIOR A LA FECHA FINAL`.
-* [ ] Una fecha mal escrita (`date1=01-12-2026`) devuelve `400`, no `500`.
-* [ ] Sin `date1`, o con `date1=` vacío, devuelve `400` con `MISSING PARAMETER: date1`, no `500`.
-* [ ] `POST /search/libro` con un ISBN exacto devuelve las reservas que incluyen ese libro, tanto con guiones
+* [x] Un rango que incluye varias reservas las devuelve ordenadas de la más reciente a la más antigua.
+* [x] `date1 > date2` devuelve `400` con `FECHA INICIAL POSTERIOR A LA FECHA FINAL`.
+* [x] Una fecha mal escrita (`date1=01-12-2026`) devuelve `400`, no `500`.
+* [x] Sin `date1`, o con `date1=` vacío, devuelve `400` con `MISSING PARAMETER: date1`, no `500`.
+* [x] `POST /search/libro` con un ISBN exacto devuelve las reservas que incluyen ese libro, tanto con guiones
   (`978-0-00-000001-1`) como sin ellos (`9780000000011`).
-* [ ] `POST /search/libro` con un `titulo` parcial en mayúsculas o minúsculas devuelve las mismas reservas.
-* [ ] `POST /search/libro` con un `autor` parcial en mayúsculas o minúsculas devuelve las reservas con libros de ese
+* [x] `POST /search/libro` con un `titulo` parcial en mayúsculas o minúsculas devuelve las mismas reservas.
+* [x] `POST /search/libro` con un `autor` parcial en mayúsculas o minúsculas devuelve las reservas con libros de ese
   autor.
-* [ ] Con `isbn`, `titulo` y `autor` de libros distintos devuelve la unión de las tres búsquedas.
-* [ ] Una reserva de varios libros encontrada por uno de ellos se devuelve con **todos** sus libros.
-* [ ] Con `isbn`, `titulo` y `autor` vacíos o ausentes devuelve `400` con `DEBE INDICAR ISBN, TITULO O AUTOR`.
-* [ ] Sin coincidencias, los dos endpoints nuevos devuelven `200 []`.
-* [ ] No cambió ninguna entidad ni tabla.
+* [x] Con `isbn`, `titulo` y `autor` de libros distintos devuelve la unión de las tres búsquedas.
+* [x] Una reserva de varios libros encontrada por uno de ellos se devuelve con **todos** sus libros.
+* [x] Con `isbn`, `titulo` y `autor` vacíos o ausentes devuelve `400` con `DEBE INDICAR ISBN, TITULO O AUTOR`.
+* [x] Sin coincidencias, los dos endpoints nuevos devuelven `200 []`.
+* [x] No cambió ninguna entidad ni tabla.
 
 Frontend:
 
-* [ ] La opción **Search** del menú abre la pantalla en `/pages/search`.
-* [ ] No sale ninguna petición a `/v1/reservas` antes del primer Buscar (sí sale `GET /v1/clientes`, que es esperado).
-* [ ] Cada una de las 4 pestañas busca con su endpoint y muestra los resultados en la misma tabla.
-* [ ] Buscar en otra pestaña reemplaza los resultados en lugar de acumularlos.
-* [ ] Buscar está deshabilitado mientras la pestaña activa está incompleta o hay una búsqueda en curso.
-* [ ] El autocompletado de clientes no deja buscar sin elegir uno de la lista.
-* [ ] Un N.º inexistente muestra el aviso y la tabla queda vacía.
-* [ ] La tabla muestra N.º, fecha, cliente y cantidad de libros, sin celdas vacías, con paginación y orden.
-* [ ] El diálogo de detalle lista todos los libros de la reserva con título, autor e ISBN.
-* [ ] Limpiar vacía el formulario y la tabla.
-* [ ] Enter en un campo de la pestaña activa lanza la búsqueda.
-* [ ] Con resultados en la página 2 o más, una búsqueda nueva muestra la página 1.
-* [ ] Ordenar por la columna de libros ordena por cantidad.
-* [ ] Con el backend apagado se muestra el aviso de error.
-* [ ] No se agregó ninguna dependencia al `package.json`.
-* [ ] Las pruebas de `search.component.spec.ts` pasan y `npm test` no tiene fallos nuevos (hoy ya fallan los 2 de
+* [x] La opción **Search** del menú abre la pantalla en `/pages/search`.
+* [x] No sale ninguna petición a `/v1/reservas` antes del primer Buscar (sí sale `GET /v1/clientes`, que es esperado).
+* [x] Cada una de las 4 pestañas busca con su endpoint y muestra los resultados en la misma tabla.
+* [x] Buscar en otra pestaña reemplaza los resultados en lugar de acumularlos.
+* [x] Buscar está deshabilitado mientras la pestaña activa está incompleta o hay una búsqueda en curso.
+* [x] El autocompletado de clientes no deja buscar sin elegir uno de la lista.
+* [x] Un N.º inexistente muestra el aviso y la tabla queda vacía.
+* [x] La tabla muestra N.º, fecha, cliente y cantidad de libros, sin celdas vacías, con paginación y orden.
+* [x] El diálogo de detalle lista todos los libros de la reserva con título, autor e ISBN.
+* [x] Limpiar vacía el formulario y la tabla.
+* [x] Enter en un campo de la pestaña activa lanza la búsqueda.
+* [x] Con resultados en la página 2 o más, una búsqueda nueva muestra la página 1.
+* [x] Ordenar por la columna de libros ordena por cantidad.
+* [x] Con el backend apagado se muestra el aviso de error.
+* [x] No se agregó ninguna dependencia al `package.json`.
+* [x] Las pruebas de `search.component.spec.ts` pasan y `npm test` no tiene fallos nuevos (hoy ya fallan los 2 de
   `app.spec.ts`).
-* [ ] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe) y el tamaño del paquete
+* [x] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe) y el tamaño del paquete
   inicial no crece de forma notable (la pantalla va en un chunk aparte).
 
 ## Prerequisites
@@ -425,22 +425,111 @@ Frontend:
 
 ## What was done
 
-<!-- Archivos creados o modificados (ruta y clase) del backend y del frontend, lo que se conservó sin cambios,
-comandos usados para compilar y probar, y tamaño del paquete inicial antes y después. -->
+Fecha: 2026-12-08.
+
+**Backend** (`backend/biblioapp-backend/src/main/java/com/diegomb/`):
+
+* `repo/IReservaRepo.java`: `searchByDates(desde, hasta)` y `searchByLibro(isbn, titulo, autor)`, con el JPQL de la
+  Parte 1 (filtro de libro en un `exists`; ISBN sin guiones ni espacios). Las consultas existentes no cambiaron.
+* `service/IReservaService.java` y `service/impl/ReservaServiceImpl.java`: `searchByDates` (400 si `date1 > date2`;
+  convierte a `[date1 00:00, date2 + 1 día 00:00)`) y `searchByLibro` (recorta, quita guiones y espacios al ISBN,
+  vacíos a `null`; 400 si los tres quedan en `null`), con un helper privado `blankToNull`.
+* `controller/ReservaController.java`: `GET /search/dates` (`LocalDate` con `@DateTimeFormat(iso = DATE)`),
+  `POST /search/libro` y el `record FilterReservaDTO(isbn, titulo, autor)` anidado. Usan `convertToConsultaDto`.
+* `exception/ResponseExceptionHandler.java`: handler de `MissingServletRequestParameterException` → 400
+  `MISSING PARAMETER: <nombre>`. Los demás handlers y los comentarios no cambiaron.
+* Sin cambios en entidades, tablas, `ConsultaReservaDTO` ni bundles de mensajes.
+
+**Frontend** (`frontend/biblioapp-frontend/src/app/`):
+
+* Nuevos: `model/consulta-reserva.ts`, `model/filter-reserva.ts`, `store/search.store.ts`,
+  `pages/forms/search.form.ts`, `pages/search/search.component.{ts,html,css}`,
+  `pages/search/search-dialog/search-dialog.component.ts` y `pages/search/search.component.spec.ts` (14 pruebas).
+* Modificados: `services/reserva.service.ts` (`searchByLibro`, `byIdRequest`, `byClienteRequest`, `byDatesRequest`;
+  comentario de cabecera actualizado), `app.routes.ts` (ruta `pages/search` con `loadComponent`) y el "Estado
+  actual" del `AGENTS.md` del frontend.
+* `layout.component.html` no cambió (ya apuntaba a `/pages/search`). `package.json` sin cambios.
 
 ## Deviations / notes
 
-<!-- Toda diferencia respecto a la Parte 1, con su motivo. -->
+1. **Un solo `<form>` alrededor de las pestañas**, no uno por pestaña. Con Enter, el navegador solo envía un
+   formulario de varios campos si tiene un botón `submit`; así el único botón Buscar (`type="submit"`) sirve para
+   las 4 pestañas. Si Buscar está deshabilitado, Enter no envía nada. `buscar()` hace `preventDefault()`.
+2. **La pestaña activa es un signal** (`$pestana`, con `[selectedIndex]` y `(selectedIndexChange)`) en lugar de leer
+   `selectedIndex` con `viewChild`: así el `disabled` de Buscar es un `computed()` reactivo.
+3. **Sin atributo `min="1"`** en el campo N.º: el compilador lo rechaza en nodos con `[formField]` (NG8022). La
+   validación va en el esquema (`min(path.idReserva, 1)` y entero) y en `pestanaValida(0)`.
+4. **Repetir la misma búsqueda GET** llama a `reload()` del recurso en lugar de asignar un request nuevo con la misma
+   URL y parámetros (comparados por `url` + `params.toString()`); así no depende de cómo compare el recurso los
+   requests.
+5. **El store agrega `$buscado`** (para el mensaje "Elige un criterio y pulsa Buscar") y recuerda el modo del último
+   GET para armar el aviso del 404 (`No existe la reserva N.º <id>`). Si un 404 llega sin `message`, se muestra
+   `"No se encontró el recurso buscado"`.
+6. **Paquete inicial: +21,9 kB** (936,17 kB sin la ruta → 958,04 kB con ella, medido con `npm run build` en los dos
+   casos). La pantalla va en su propio chunk (`search-component`, 174,7 kB). Sigue el aviso de 500 kB que ya existía
+   y no se acerca al límite de error de 1 MB.
+7. **Rango de fechas escrito a mano al revés:** el datepicker no deja elegir un fin anterior al inicio, pero escrito
+   a mano sí; en ese caso el backend responde 400 y se muestra su mensaje.
 
 ## Acceptance Criteria — verification
 
-<!-- Repetir cada criterio de la Parte 1 marcado [x] (verificado), [~] (parcial) o [ ] (no verificado), indicando
-cómo se comprobó. -->
+Backend — compilado con `./mvnw -q -DskipTests compile` (JDK 25) y probado con `curl` contra la app reiniciada y la BD
+real (2026-12-08), con 8 reservas del 2026-12-01 y el 2026-12-07:
+
+* [x] `./mvnw -DskipTests compile` pasa.
+* [x] Mismo día incluye las reservas de después del mediodía. — _`date1=date2=2026-12-07` devuelve las reservas 9 y 8,
+  registradas a las 22:42 y 22:32._
+* [x] Rango ordenado de la más reciente a la más antigua. — _`2026-12-01` a `2026-12-08`: 9, 8, 6, 5, 4, 3, 2, 1._
+* [x] `date1 > date2` → 400 `FECHA INICIAL POSTERIOR A LA FECHA FINAL`.
+* [x] Fecha mal escrita → 400. — _`date1=01-12-2026` → `INVALID VALUE FOR date1: 01-12-2026`._
+* [x] Sin `date1` o con `date1=` vacío → 400 `MISSING PARAMETER: date1` (los dos casos).
+* [x] ISBN con y sin guiones. — _`978-0-00-000008-9` y `9780000000089` devuelven las mismas reservas (9 y 5)._
+* [x] `titulo` parcial sin distinguir mayúsculas. — _`SAPI` y `sapi` devuelven 9 y 5._
+* [x] `autor` parcial sin distinguir mayúsculas. — _`HARARI` devuelve 9 y 5._
+* [x] Unión de las tres búsquedas. — _ISBN del libro de la reserva 3 + `titulo` "atlas" (reserva 4) + `autor`
+  "cuatro" (reserva 2) devuelve 4, 3 y 2._
+* [x] Reserva encontrada por un libro sale con todos sus libros. — _la 9 y la 5, encontradas por "Sapiens", salen con
+  sus 2 libros._
+* [x] Los tres vacíos → 400 `DEBE INDICAR ISBN, TITULO O AUTOR`. — _con `" "`, `""` y `null`, y con cuerpo `{}`._
+* [x] Sin coincidencias → `200 []`. — _rango de 2020 y `titulo` "zzzz"._
+* [x] No cambió ninguna entidad ni tabla. — _por inspección del diff._
+
+Además: JSON mal formado en `/search/libro` → 400 `MALFORMED JSON REQUEST`.
+
+Frontend — Vitest con `HttpTestingController`, `npm run build` y prueba del usuario en el navegador contra el backend
+real (2026-12-08: "probé y funciona"):
+
+* [x] La opción Search abre `/pages/search`. — _probado por el usuario._
+* [x] No sale ninguna petición a `/v1/reservas` antes del primer Buscar. — _Vitest._
+* [x] Cada pestaña busca con su endpoint y muestra los resultados en la misma tabla. — _Vitest (URL, parámetros y
+  cuerpo del POST) y probado por el usuario._
+* [x] Buscar en otra pestaña reemplaza los resultados. — _Vitest._
+* [x] Buscar deshabilitado con la pestaña incompleta o con una búsqueda en curso. — _Vitest (estado del botón y sin
+  peticiones); la búsqueda en curso, por `$loading`._
+* [x] El autocompletado no deja buscar sin elegir un cliente. — _Vitest y probado por el usuario._
+* [x] Un N.º inexistente avisa y deja la tabla vacía. — _Vitest._
+* [x] Tabla sin celdas vacías, con paginación y orden. — _Vitest (paginación y `sortingDataAccessor`) y probado por el
+  usuario._
+* [x] El diálogo lista todos los libros. — _probado por el usuario._
+* [x] Limpiar vacía el formulario y la tabla. — _Vitest (también cancela el POST en curso)._
+* [x] Enter lanza la búsqueda. — _Vitest con el evento `submit`._
+* [x] Una búsqueda nueva vuelve a la página 1. — _Vitest._
+* [x] La columna de libros ordena por cantidad. — _Vitest sobre `sortingDataAccessor`._
+* [x] Con el backend apagado se muestra el aviso. — _Vitest (status 0)._
+* [x] Sin dependencias nuevas en `package.json`.
+* [x] Las 14 pruebas de `search.component.spec.ts` pasan; `npm test`: 22 pasan y fallan solo las 2 de `app.spec.ts`
+  que ya fallaban.
+* [x] `npm run build` sin errores; solo el aviso de presupuesto que ya existía (ver desviación 6).
 
 ## Runtime caveats to check first
 
-<!-- Lo que compila pero no se confirmó en ejecución. Revisar al menos:
-* que `[formField]` de Signal Forms enlaza bien con `matStartDate` / `matEndDate` del `mat-date-range-input`;
-* que PostgreSQL acepta los parámetros `null` de `searchByLibro` (`= :isbn` y `lower(concat('%', :titulo, '%'))`,
-  igual con `:autor`) sin el error "could not determine data type of parameter";
-* que una búsqueda `GET` idéntica a la anterior vuelve a disparar la petición (referencia nueva en `$getRequest`). -->
+Resueltos al probar contra el backend real:
+
+* PostgreSQL acepta los parámetros `null` de `searchByLibro`: las búsquedas con un solo campo (`isbn`, `titulo` o
+  `autor`) funcionan.
+* `replace(replace(...))` sobre `libro.isbn` encuentra el ISBN con y sin guiones.
+* El rango de fechas enlazado con `[formField]` funciona en la pantalla (prueba del usuario).
+
+Pendiente:
+
+* Revisión de accesibilidad (AXE) de la pantalla y del diálogo.
