@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Pendiente |
+| **Estado** | Implementado y probado por el usuario contra el backend real; quedan casos de borde sin probar en el navegador (ver Parte 2) |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `frontend/biblioapp-frontend` (el backend no cambia) |
 | **Afecta** | `model/reserva.ts`, `services/reserva.service.ts`, `pages/forms/reserva-wizard.form.ts`, `pages/reserva-wizard/`, `app.routes.ts`, `pages/layout/layout.component.html` y el `AGENTS.md` del frontend |
@@ -155,7 +155,7 @@ El aviso del backend se muestra igual en los tres casos. Al volver, el foco pasa
 ### Convenciones
 
 Se siguen las del `AGENTS.md` del frontend: componentes standalone, `inject()`, signals con prefijo `$`, control de
-flujo nativo (`@if`, `@for`), bindings de `class` en lugar de `ngClass`, ruta cargada con `component` como las demás, y
+flujo nativo (`@if`, `@for`), bindings de `class` en lugar de `ngClass`, ruta con carga diferida (`loadComponent`), y
 accesibilidad WCAG AA:
 
 * cada campo con `mat-label`; la lista de libros con `aria-label="Libros a reservar"`;
@@ -181,7 +181,9 @@ feature de backend `consult-reserva`.
 (`matStepperNext`).
 
 **Paso 2 — Libros.** Campo de búsqueda, contador `n / 10` y un `mat-selection-list` con una opción por libro:
-`tituloLibro` en la primera línea; `nombreCompletoAutor`, `isbnLibro` y los ejemplares disponibles en la segunda.
+la portada (`foto`, 40×56, o el icono `menu_book` si no tiene) a la izquierda; `tituloLibro` en la primera línea;
+`nombreCompletoAutor` e `isbnLibro` en la segunda, y en la tercera una etiqueta de disponibilidad con icono, texto y
+color: verde "N disponibles" (más de 3), ámbar "Quedan N" (1 a 3) y rojo "Sin ejemplares" (0).
 Botones Atrás y Siguiente.
 
 **Paso 3 — Confirmar.** Resumen de solo lectura: cliente (`nombres apellidos — cedula`) y `mat-list` con los libros
@@ -198,7 +200,7 @@ Rutas relativas a `frontend/biblioapp-frontend/src/app/`.
 | `pages/forms/reserva-wizard.form.ts` | `ReservaWizardForm` con Signal Forms (`@Service({ autoProvided: false })`): `idCliente` obligatorio, `reset()` y la constante `MAX_LIBROS_RESERVA` |
 | `pages/reserva-wizard/reserva-wizard.component.{ts,html,css}` | El wizard. `providers: [ClienteStore, LibroStore, ReservaWizardForm]` |
 | `pages/reserva-wizard/reserva-wizard.component.spec.ts` | Pruebas Vitest con `HttpTestingController` |
-| `app.routes.ts` | `{ path: 'pages/reserva-wizard', component: ReservaWizardComponent }` |
+| `app.routes.ts` | `{ path: 'pages/reserva-wizard', loadComponent: () => import(...).then((m) => m.ReservaWizardComponent) }` (carga diferida: con `component` el paquete inicial supera el límite de 1 MB) |
 | `pages/layout/layout.component.html` | La opción **Registrar Reserva W.** pasa de `/pages/consult-wizard` a `/pages/reserva-wizard` |
 | `AGENTS.md` del frontend | "Estado actual": Registrar Reserva W. ya tiene ruta |
 
@@ -217,23 +219,23 @@ En `reserva-wizard.component.spec.ts`, con la API simulada por `HttpTestingContr
 
 ## Criterios de aceptación
 
-* [ ] La opción **Registrar Reserva W.** del menú abre el wizard en `/pages/reserva-wizard`.
-* [ ] El paso 1 busca clientes por nombre, apellido o cédula y no deja avanzar sin elegir uno de la lista.
-* [ ] El paso 2 lista los libros; los que tienen `disponible = 0` aparecen deshabilitados.
-* [ ] El paso 2 no deja avanzar sin libros ni permite elegir más de 10.
+* [x] La opción **Registrar Reserva W.** del menú abre el wizard en `/pages/reserva-wizard`. — _probado por el usuario._
+* [x] El paso 1 busca clientes por nombre, apellido o cédula y no deja avanzar sin elegir uno de la lista.
+* [x] El paso 2 lista los libros; los que tienen `disponible = 0` aparecen deshabilitados.
+* [x] El paso 2 no deja avanzar sin libros ni permite elegir más de 10.
 * [ ] La búsqueda de libros filtra por título, autor o ISBN sin perder la selección.
-* [ ] El paso 3 muestra el cliente y los libros elegidos.
-* [ ] Guardar envía `{ idCliente, detalle: [{ idLibro }] }` a `POST /v1/reservas` una sola vez, aunque se pulse varias veces.
-* [ ] Con éxito: aviso, el wizard vuelve vacío al paso 1 y los ejemplares de los libros reservados bajan en 1.
-* [ ] Con `409`: aviso con el libro no disponible, el wizard sigue en el paso 3 y ese libro sale de la selección.
-* [ ] Si tras un `409` o `404` queda un paso incompleto (sin libros o sin cliente), el wizard vuelve solo a ese paso.
-* [ ] Con el backend apagado: aviso de error y los datos se conservan.
+* [x] El paso 3 muestra el cliente y los libros elegidos. — _probado por el usuario._
+* [x] Guardar envía `{ idCliente, detalle: [{ idLibro }] }` a `POST /v1/reservas` una sola vez, aunque se pulse varias veces.
+* [x] Con éxito: aviso, el wizard vuelve vacío al paso 1 y los ejemplares de los libros reservados bajan en 1. — _probado por el usuario contra el backend real._
+* [x] Con `409`: aviso con el libro no disponible, el wizard sigue en el paso 3 y ese libro sale de la selección.
+* [x] Si tras un `409` o `404` queda un paso incompleto (sin libros o sin cliente), el wizard vuelve solo a ese paso.
+* [x] Con el backend apagado: aviso de error y los datos se conservan.
 * [ ] Con clientes o libros vacíos, o con error al cargarlos, se muestra el mensaje correspondiente.
 * [ ] En una pantalla de menos de 600 px el stepper es vertical y los botones quedan visibles.
-* [ ] No se agregó ninguna dependencia al `package.json`.
-* [ ] Las pruebas de `reserva-wizard.component.spec.ts` pasan.
-* [ ] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe).
-* [ ] `npm test` no tiene fallos nuevos (hoy ya fallan los 2 tests de `app.spec.ts`).
+* [x] No se agregó ninguna dependencia al `package.json`.
+* [x] Las pruebas de `reserva-wizard.component.spec.ts` pasan.
+* [x] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe).
+* [x] `npm test` no tiene fallos nuevos (hoy ya fallan los 2 tests de `app.spec.ts`).
 
 ## Requisitos previos
 
@@ -255,6 +257,67 @@ En `reserva-wizard.component.spec.ts`, con la API simulada por `HttpTestingContr
 
 ## Archivos
 
+Rutas relativas a `frontend/biblioapp-frontend/`. El backend no cambió.
+
+Creados:
+
+* `src/app/model/reserva.ts`: `Reserva` y `DetalleReserva` (clases, como los demás modelos).
+* `src/app/services/reserva.service.ts`: `ReservaService extends GenericService<Reserva>`, solo `url`.
+* `src/app/pages/forms/reserva-wizard.form.ts`: `ReservaWizardForm` (`idCliente` obligatorio, `setCliente()`, `value()`, `reset()`) y `MAX_LIBROS_RESERVA = 10`.
+* `src/app/pages/reserva-wizard/reserva-wizard.component.{ts,html,css}`: el wizard.
+* `src/app/pages/reserva-wizard/reserva-wizard.component.spec.ts`: 8 pruebas Vitest con `HttpTestingController`.
+
+Modificados:
+
+* `src/app/app.routes.ts`: ruta `pages/reserva-wizard` (con `loadComponent`, ver Desviaciones).
+* `src/app/pages/layout/layout.component.html`: el menú apunta a `/pages/reserva-wizard`.
+* `AGENTS.md` del frontend: "Estado actual".
+
 ## Desviaciones
 
+* **Ruta con carga diferida.** El spec pedía `component` como las demás rutas, pero así `npm run build` falla: el
+  paquete inicial pasa de 928 kB a 1,10 MB y supera el límite de **error** de 1 MB de `angular.json`. Se usó
+  `loadComponent` (la línea con `component` queda comentada en `app.routes.ts`). Con eso el inicial queda en 936 kB
+  (solo el aviso de 500 kB que ya existía) y el wizard va en un chunk aparte de 165 kB. **Decidido por el usuario
+  (2026-12-07): se queda `loadComponent`**; no se sube `maximumError` en `angular.json`.
+* **Lista importada por piezas.** El componente importa `MatSelectionList`, `MatListOption`, `MatList`,
+  `MatListItem`, `MatListItemTitle` y `MatListItemLine` en vez de `MatListModule`: este reexporta `MatDividerModule`
+  y el compilador pasaba a resolver el `mat-divider` del layout desde `@angular/material/list`, que entonces iba
+  entero al paquete inicial (unos 90 kB) aun con la ruta diferida.
+* **Búsqueda de clientes.** Se busca sobre el texto `nombres apellidos — cedula` (normalizado), que contiene los tres
+  campos; así también encuentra al cliente si el campo muestra el texto completo de una opción elegida.
+* **Mensajes de respaldo.** Si un `409` o `404` llega sin `message`, se muestra un texto genérico
+  ("LIBRO NO DISPONIBLE" / "El cliente o un libro ya no existe").
+* **Pasos completos.** Los pasos 1 y 2 usan `[completed]` con `computed()` (`$clienteValido`, `$librosValidos`) en
+  lugar de `stepControl`, porque los libros viven en un signal del componente y no en el formulario.
+* Además del spec: un texto "Ningún libro coincide con la búsqueda" en la región `aria-live` del paso 2 cuando el
+  filtro no encuentra nada, y una prueba extra para el caso "backend apagado".
+
 ## Verificación
+
+Compilado:
+
+* `npm run build`: termina sin errores; solo el aviso de presupuesto de 500 kB que ya existía (inicial 935,71 kB).
+* Backend: no se modificó, así que no aplicaba compilarlo.
+* `package.json` sin cambios.
+
+Probado con Vitest (API simulada con `HttpTestingController`, sin backend):
+
+* `npm test`: 10 pruebas, 8 pasan (las 8 del wizard) y fallan solo las 2 de `app.spec.ts` que ya fallaban.
+* Cubiertos: filtro de clientes por nombre (sin tildes) y cédula; editar el texto anula el cliente; no se avanza del
+  paso 1 sin cliente ni del 2 sin libros; libro con `disponible = 0` deshabilitado y, con 10 elegidos, el resto
+  también; Guardar envía `{ idCliente: 1, detalle: [{ idLibro: 2 }, { idLibro: 5 }] }` una sola vez con doble clic;
+  `201` → aviso, recarga de libros, wizard vacío en el paso 1; `409` → aviso con el `message`, sigue en el paso 3 y el
+  libro sale; `409` sobre el único libro → paso 2; `404` de cliente → paso 1; status `0` → aviso y datos conservados.
+
+Probado por el usuario contra el backend real (2026-12-07):
+
+* Registró una reserva de punta a punta (menú, 3 pasos y Guardar), con la portada y la etiqueta de disponibilidad
+  en el paso 2, y confirmó que todo funciona.
+
+Pendiente de probar en el navegador (criterios sin marcar):
+
+* La búsqueda de libros filtra sin perder la selección (al volver a mostrarse, los elegidos siguen marcados).
+* Mensajes de listas vacías y de error de carga con Reintentar.
+* Stepper vertical y botones visibles con menos de 600 px.
+* Revisión de accesibilidad (AXE) de la pantalla.
