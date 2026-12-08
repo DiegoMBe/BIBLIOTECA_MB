@@ -30,5 +30,6 @@ public class ConsultaReservaDTO {
         private String titulo;
         private String autor;
         private String isbn;
+        private String foto; // URL de la portada; se omite si el libro no tiene
     }
 }

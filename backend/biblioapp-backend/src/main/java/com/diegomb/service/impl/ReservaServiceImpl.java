@@ -37,6 +37,11 @@ public class ReservaServiceImpl extends CRUDImpl<Reserva, Integer> implements IR
     private final IUsuarioRepo usuarioRepo;
     private final ILibroRepo libroRepo;
 
+    // Límites usados cuando falta una de las fechas de la búsqueda: así basta una sola consulta.
+    // Ninguna reserva puede quedar fuera de ellos
+    private static final LocalDateTime SIN_LIMITE_INFERIOR = LocalDateTime.of(1900, 1, 1, 0, 0);
+    private static final LocalDateTime SIN_LIMITE_SUPERIOR = LocalDateTime.of(9999, 12, 31, 0, 0);
+
     // Usuario que registra la reserva hasta que exista el login con Supabase (JWT)
     @Value("${biblioapp.reserva.id-usuario-por-defecto}")
     private Integer idUsuarioPorDefecto;
@@ -113,11 +118,17 @@ public class ReservaServiceImpl extends CRUDImpl<Reserva, Integer> implements IR
 
     @Override
     public List<Reserva> searchByDates(LocalDate date1, LocalDate date2) throws Exception {
-        if (date1.isAfter(date2)) {
+        if (date1 == null && date2 == null) {
+            throw new ModelValidationException("DEBE INDICAR AL MENOS UNA FECHA");
+        }
+        if (date1 != null && date2 != null && date1.isAfter(date2)) {
             throw new ModelValidationException("FECHA INICIAL POSTERIOR A LA FECHA FINAL");
         }
-        // Los dos días completos: [date1 00:00, date2 + 1 día 00:00)
-        return repo.searchByDates(date1.atStartOfDay(), date2.plusDays(1).atStartOfDay());
+        // Días completos: [date1 00:00, date2 + 1 día 00:00). Solo date1 = desde ese día en adelante;
+        // solo date2 = hasta ese día (incluido) hacia atrás
+        LocalDateTime desde = date1 != null ? date1.atStartOfDay() : SIN_LIMITE_INFERIOR;
+        LocalDateTime hasta = date2 != null ? date2.plusDays(1).atStartOfDay() : SIN_LIMITE_SUPERIOR;
+        return repo.searchByDates(desde, hasta);
     }
 
     @Override

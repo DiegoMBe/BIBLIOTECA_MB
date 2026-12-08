@@ -44,11 +44,12 @@ public class ReservaController {
         return ResponseEntity.ok(list);
     }
 
-    // Fechas sin hora (yyyy-MM-dd), ambos días incluidos. Un formato inválido da 400 (MethodArgumentTypeMismatchException)
+    // Fechas sin hora (yyyy-MM-dd), ambos días incluidos. Se puede enviar solo una (desde o hasta), no ninguna.
+    // Un formato inválido da 400 (MethodArgumentTypeMismatchException)
     @GetMapping("/search/dates")
     public ResponseEntity<List<ConsultaReservaDTO>> searchByDates(
-            @RequestParam("date1") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date1,
-            @RequestParam("date2") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date2) throws Exception {
+            @RequestParam(value = "date1", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date1,
+            @RequestParam(value = "date2", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date2) throws Exception {
         List<ConsultaReservaDTO> list = service.searchByDates(date1, date2).stream().map(this::convertToConsultaDto).toList();
         return ResponseEntity.ok(list);
     }
@@ -97,7 +98,8 @@ public class ReservaController {
                         d.getLibro().getIdLibro(),
                         d.getLibro().getTitulo(),
                         d.getLibro().getAutor(),
-                        d.getLibro().getIsbn()))
+                        d.getLibro().getIsbn(),
+                        d.getLibro().getFotoUrl()))
                 .toList();
         return new ConsultaReservaDTO(
                 reserva.getIdReserva(),
