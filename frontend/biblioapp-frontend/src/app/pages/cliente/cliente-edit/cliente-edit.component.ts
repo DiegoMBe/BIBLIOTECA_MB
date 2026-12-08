@@ -1,18 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Cliente } from '../../../model/cliente';
 import { ClienteService } from '../../../services/cliente.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ClienteEditStore } from '../../../store/cliente-edit.store';
-import { ClienteStore } from '../../../store/clientes.store';
 import { ClienteForm } from '../../forms/cliente.form';
+
+export interface ClienteDialogData {
+  idCliente: number | null; // null: alta
+}
 
 @Component({
   imports: [
@@ -22,7 +25,7 @@ import { ClienteForm } from '../../forms/cliente.form';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
-    RouterLink,
+    MatDialogModule,
   ],
   selector: 'app-cliente-edit',
   styleUrl: './cliente-edit.component.css',
@@ -32,20 +35,16 @@ import { ClienteForm } from '../../forms/cliente.form';
 export class ClienteEditComponent {
   protected readonly clienteForm = inject(ClienteForm);
   protected readonly clienteEditStore = inject(ClienteEditStore);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly clienteService = inject(ClienteService);
-  private readonly clienteStore = inject(ClienteStore);
   private readonly notificationService = inject(NotificationService);
+  private readonly data = inject<ClienteDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject<MatDialogRef<ClienteEditComponent, boolean>>(MatDialogRef);
 
-  private readonly $params = toSignal(this.route.params, { initialValue: {} });
-
-  protected readonly $id = computed(() => {
-    const id = this.$params()['id'];
-    return id ? Number(id) : null;
-  });
+  protected readonly $id = signal<number | null>(this.data.idCliente);
 
   protected readonly $idEdit = computed(() => this.$id() !== null);
+
+  protected readonly $guardando = signal(false);
 
   constructor() {
     effect(() => {
@@ -60,7 +59,7 @@ export class ClienteEditComponent {
   }
 
   operate() {
-    if (this.clienteForm.isInvalid()) return;
+    if (this.clienteForm.isInvalid() || this.$guardando()) return;
 
     const isEdit = this.$idEdit();
     const id = this.$id();
@@ -70,11 +69,11 @@ export class ClienteEditComponent {
       ? this.clienteService.update(id, cliente)
       : this.clienteService.save(cliente);
 
-    operation$.subscribe({
+    // Mientras se guarda no se puede cerrar: el listado no se enteraría del cambio
+    this.setGuardando(true);
+    operation$.pipe(finalize(() => this.setGuardando(false))).subscribe({
       next: () => {
-        this.clienteStore.reload();
-        this.notificationService.notify(isEdit ? 'ACTUALIZADO!!' : 'CREADO!!');
-        this.router.navigate(['pages/cliente']);
+        this.dialogRef.close(true);
       },
       // Con 409 se queda en el formulario para corregir los datos
       error: (error: HttpErrorResponse) => {
@@ -82,5 +81,10 @@ export class ClienteEditComponent {
         this.notificationService.notify('No se puede guardar: la cédula o el email ya existen');
       },
     });
+  }
+
+  private setGuardando(guardando: boolean) {
+    this.$guardando.set(guardando);
+    this.dialogRef.disableClose = guardando;
   }
 }

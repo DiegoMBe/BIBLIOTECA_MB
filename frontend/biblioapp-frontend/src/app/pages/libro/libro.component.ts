@@ -9,7 +9,6 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
 import { Libro } from '../../model/libro';
 import { LibroService } from '../../services/libro.service';
@@ -17,6 +16,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { CategoriaStore } from '../../store/categorias.store';
 import { LibroStore } from '../../store/libros.store';
+import { LibroDialogData, LibroEditComponent } from './libro-edit/libro-edit.component';
 
 // La API de libros solo entrega idCategoria: la fila agrega el nombre
 type LibroRow = Libro & { nombreCategoria: string };
@@ -30,8 +30,6 @@ type LibroRow = Libro & { nombreCategoria: string };
     MatPaginatorModule,
     MatSortModule,
     MatIconModule,
-    RouterOutlet,
-    RouterLink,
     MatSnackBarModule,
   ],
   providers: [LibroStore, CategoriaStore],
@@ -114,6 +112,21 @@ export class LibroComponent {
         this.notificationService.clear();
       }
     });
+  }
+
+  openDialog(idLibro: number | null = null) {
+    this.dialog
+      .open<LibroEditComponent, LibroDialogData, boolean>(LibroEditComponent, {
+        data: { idLibro },
+        width: '520px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .pipe(filter((guardado) => guardado === true))
+      .subscribe(() => {
+        this.libroStore.reload();
+        this.notificationService.notify(idLibro !== null ? 'ACTUALIZADO!!' : 'CREADO!!');
+      });
   }
 
   delete(idLibro: number) {

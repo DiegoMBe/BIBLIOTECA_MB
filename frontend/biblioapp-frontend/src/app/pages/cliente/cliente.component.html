@@ -1,5 +1,3 @@
-<router-outlet></router-outlet>
-
 <mat-form-field>
   <mat-label>Filter</mat-label>
   <input matInput (keyup)="applyFilter($event)" placeholder="Nombre, cédula o email" #input />
@@ -35,7 +33,7 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
       <td mat-cell *matCellDef="let row">
-        <button mat-flat-button [routerLink]="['edit', row.idCliente]">
+        <button mat-flat-button (click)="openDialog(row.idCliente)">
           <span>Edit</span>
           <mat-icon>edit</mat-icon>
         </button>
@@ -60,7 +58,7 @@
     aria-label="Seleccionar página de clientes"
   ></mat-paginator>
 
-  <button mat-fab style="float: right" routerLink="/pages/cliente/new" aria-label="Nuevo cliente">
+  <button mat-fab style="float: right" (click)="openDialog()" aria-label="Nuevo cliente">
     <mat-icon>add</mat-icon>
   </button>
 </div>

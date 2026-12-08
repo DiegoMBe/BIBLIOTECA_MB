@@ -1,175 +1,187 @@
-<form [formRoot]="libroForm.$form" class="example-container" (submit)="operate()">
-  <mat-form-field>
-    <mat-label>ID</mat-label>
-    <input matInput placeholder="Id" [formField]="libroForm.$form.idLibro" />
-  </mat-form-field>
+<form [formRoot]="libroForm.$form" (submit)="operate()">
+  <h2 mat-dialog-title>{{ $idEdit() ? 'Editar libro' : 'Nuevo libro' }}</h2>
 
-  <mat-form-field>
-    <mat-label>TÍTULO</mat-label>
-    <input matInput placeholder="Título" [formField]="libroForm.$form.tituloLibro" />
-    @if (libroForm.$form.tituloLibro().touched()) {
-      @for (error of libroForm.$form.tituloLibro().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('required') {
-              Es requerido
-            }
-            @case ('maxLength') {
-              Caracter máximo 255
-            }
-            @case ('pattern') {
-              No puede contener solo espacios
-            }
-          }
-        </small>
-      }
-    }
-  </mat-form-field>
+  <mat-dialog-content class="example-container">
+    <mat-form-field>
+      <mat-label>ID</mat-label>
+      <input matInput placeholder="Id" [formField]="libroForm.$form.idLibro" />
+    </mat-form-field>
 
-  <mat-form-field>
-    <mat-label>AUTOR</mat-label>
-    <input
-      matInput
-      placeholder="Nombre completo"
-      [formField]="libroForm.$form.nombreCompletoAutor"
-    />
-    @if (libroForm.$form.nombreCompletoAutor().touched()) {
-      @for (error of libroForm.$form.nombreCompletoAutor().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('required') {
-              Es requerido
+    <mat-form-field>
+      <mat-label>TÍTULO</mat-label>
+      <input matInput placeholder="Título" [formField]="libroForm.$form.tituloLibro" />
+      @if (libroForm.$form.tituloLibro().touched()) {
+        @for (error of libroForm.$form.tituloLibro().errors(); track error.kind) {
+          <small class="invalid">
+            @switch (error.kind) {
+              @case ('required') {
+                Es requerido
+              }
+              @case ('maxLength') {
+                Caracter máximo 255
+              }
+              @case ('pattern') {
+                No puede contener solo espacios
+              }
             }
-            @case ('maxLength') {
-              Caracter máximo 150
-            }
-            @case ('pattern') {
-              No puede contener solo espacios
-            }
-          }
-        </small>
+          </small>
+        }
       }
-    }
-  </mat-form-field>
+    </mat-form-field>
 
-  <mat-form-field>
-    <mat-label>ISBN</mat-label>
-    <input
-      matInput
-      placeholder="978-0-00-000000-0"
-      [formField]="libroForm.$form.isbnLibro"
-      (input)="onIsbnInput($event)"
-    />
-    @if (libroForm.$form.isbnLibro().touched()) {
-      @for (error of libroForm.$form.isbnLibro().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('required') {
-              Es requerido
-            }
-            @case ('maxLength') {
-              Caracter máximo 17
-            }
-            @case ('pattern') {
-              Debe tener 10 o 13 caracteres sin contar guiones (X solo al final de los de 10)
-            }
-          }
-        </small>
-      }
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>CATEGORÍA</mat-label>
-    <mat-select [formField]="libroForm.$form.idCategoria">
-      @for (categoria of $categorias(); track categoria.idCategoria) {
-        <mat-option [value]="categoria.idCategoria">{{ categoria.nombreCategoria }}</mat-option>
-      }
-    </mat-select>
-    @if (libroForm.$form.idCategoria().touched()) {
-      @for (error of libroForm.$form.idCategoria().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('required') {
-              Es requerido
-            }
-          }
-        </small>
-      }
-    }
-  </mat-form-field>
-
-  <div class="foto">
-    @if ($preview()) {
-      <img
-        class="foto-preview"
-        [src]="$preview()"
-        [alt]="$file() ? 'Vista previa de la nueva portada' : 'Portada actual del libro'"
+    <mat-form-field>
+      <mat-label>AUTOR</mat-label>
+      <input
+        matInput
+        placeholder="Nombre completo"
+        [formField]="libroForm.$form.nombreCompletoAutor"
       />
-    }
+      @if (libroForm.$form.nombreCompletoAutor().touched()) {
+        @for (error of libroForm.$form.nombreCompletoAutor().errors(); track error.kind) {
+          <small class="invalid">
+            @switch (error.kind) {
+              @case ('required') {
+                Es requerido
+              }
+              @case ('maxLength') {
+                Caracter máximo 150
+              }
+              @case ('pattern') {
+                No puede contener solo espacios
+              }
+            }
+          </small>
+        }
+      }
+    </mat-form-field>
 
-    <input
-      #fileInput
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      hidden
-      (change)="onFileSelected($event)"
-    />
+    <mat-form-field>
+      <mat-label>ISBN</mat-label>
+      <input
+        matInput
+        placeholder="978-0-00-000000-0"
+        [formField]="libroForm.$form.isbnLibro"
+        (input)="onIsbnInput($event)"
+      />
+      @if (libroForm.$form.isbnLibro().touched()) {
+        @for (error of libroForm.$form.isbnLibro().errors(); track error.kind) {
+          <small class="invalid">
+            @switch (error.kind) {
+              @case ('required') {
+                Es requerido
+              }
+              @case ('maxLength') {
+                Caracter máximo 17
+              }
+              @case ('pattern') {
+                Debe tener 10 o 13 caracteres sin contar guiones (X solo al final de los de 10)
+              }
+            }
+          </small>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>CATEGORÍA</mat-label>
+      <mat-select [formField]="libroForm.$form.idCategoria">
+        @for (categoria of $categorias(); track categoria.idCategoria) {
+          <mat-option [value]="categoria.idCategoria">{{ categoria.nombreCategoria }}</mat-option>
+        }
+      </mat-select>
+      @if (libroForm.$form.idCategoria().touched()) {
+        @for (error of libroForm.$form.idCategoria().errors(); track error.kind) {
+          <small class="invalid">
+            @switch (error.kind) {
+              @case ('required') {
+                Es requerido
+              }
+            }
+          </small>
+        }
+      }
+    </mat-form-field>
+
+    <div class="foto">
+      @if ($preview()) {
+        <img
+          class="foto-preview"
+          [src]="$preview()"
+          [alt]="$file() ? 'Vista previa de la nueva portada' : 'Portada actual del libro'"
+        />
+      }
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        (change)="onFileSelected($event)"
+      />
+      <button
+        mat-stroked-button
+        type="button"
+        aria-describedby="foto-ayuda foto-error"
+        (click)="fileInput.click()"
+      >
+        <mat-icon>upload</mat-icon>
+        <span>{{ $preview() ? 'Cambiar foto' : 'Elegir foto' }}</span>
+      </button>
+
+      <small id="foto-ayuda">JPEG, PNG o WebP, máx. 2 MB (opcional)</small>
+      <small aria-live="polite">
+        @if ($file(); as file) {
+          Archivo elegido: {{ file.name }}
+        }
+      </small>
+      <small id="foto-error" class="invalid" role="alert">{{ $fileError() }}</small>
+    </div>
+
+    <mat-form-field>
+      <mat-label>DISPONIBLES</mat-label>
+      <input matInput type="number" [formField]="libroForm.$form.disponible" />
+      @if (libroForm.$form.disponible().touched()) {
+        @for (error of libroForm.$form.disponible().errors(); track error.kind) {
+          <small class="invalid">
+            @switch (error.kind) {
+              @case ('required') {
+                Es requerido
+              }
+              @case ('min') {
+                No puede ser negativo
+              }
+              @case ('integer') {
+                Debe ser un número entero
+              }
+              @case ('parse') {
+                Debe ser un número
+              }
+            }
+          </small>
+        }
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
     <button
-      mat-stroked-button
+      mat-flat-button
       type="button"
-      aria-describedby="foto-ayuda foto-error"
-      (click)="fileInput.click()"
+      class="cancel-button"
+      [mat-dialog-close]="false"
+      [disabled]="$guardando()"
     >
-      <mat-icon>upload</mat-icon>
-      <span>{{ $preview() ? 'Cambiar foto' : 'Elegir foto' }}</span>
+      <span>cancel</span>
+      <mat-icon>cancel</mat-icon>
     </button>
 
-    <small id="foto-ayuda">JPEG, PNG o WebP, máx. 2 MB (opcional)</small>
-    <small aria-live="polite">
-      @if ($file(); as file) {
-        Archivo elegido: {{ file.name }}
-      }
-    </small>
-    <small id="foto-error" class="invalid" role="alert">{{ $fileError() }}</small>
-  </div>
-
-  <mat-form-field>
-    <mat-label>DISPONIBLES</mat-label>
-    <input matInput type="number" [formField]="libroForm.$form.disponible" />
-    @if (libroForm.$form.disponible().touched()) {
-      @for (error of libroForm.$form.disponible().errors(); track error.kind) {
-        <small class="invalid">
-          @switch (error.kind) {
-            @case ('required') {
-              Es requerido
-            }
-            @case ('min') {
-              No puede ser negativo
-            }
-            @case ('integer') {
-              Debe ser un número entero
-            }
-            @case ('parse') {
-              Debe ser un número
-            }
-          }
-        </small>
-      }
-    }
-  </mat-form-field>
-
-  <button
-    mat-flat-button
-    type="submit"
-    [disabled]="libroForm.isInvalid() || $fileError() !== '' || $guardando()"
-  >
-    <span>OK</span>
-    <mat-icon>done</mat-icon>
-  </button>
-
-  <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/libro">
-    <span>cancel</span>
-    <mat-icon>cancel</mat-icon>
-  </button>
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="libroForm.isInvalid() || $fileError() !== '' || $guardando()"
+    >
+      <span>OK</span>
+      <mat-icon>done</mat-icon>
+    </button>
+  </mat-dialog-actions>
 </form>

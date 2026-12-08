@@ -1,44 +1,56 @@
-<form [formRoot]="categoriaForm.$form" class="example-container" (submit)="operate()">
-    <mat-form-field >
-        <mat-label>ID</mat-label>
-        <input matInput placeholder="Id" [formField]="categoriaForm.$form.idCategoria" >
-    </mat-form-field>
+<form [formRoot]="categoriaForm.$form" (submit)="operate()">
+    <h2 mat-dialog-title>{{ $idEdit() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
 
-    <mat-form-field>
-        <mat-label>NAME</mat-label>
-        <input matInput placeholder="Nombre" [formField]="categoriaForm.$form.nombreCategoria">
-        @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.nombreCategoria().touched()) {
-            <small class="invalid">Es requerido</small>
-        }
+    <mat-dialog-content class="example-container">
+        <mat-form-field >
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="Id" [formField]="categoriaForm.$form.idCategoria" >
+        </mat-form-field>
 
-        @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.nombreCategoria().touched()) {
-            <small class="invalid">Caracter mínimo 3</small>
-        }
-    </mat-form-field>
+        <mat-form-field>
+            <mat-label>NAME</mat-label>
+            <input matInput placeholder="Nombre" [formField]="categoriaForm.$form.nombreCategoria">
+            @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.nombreCategoria().touched()) {
+                <small class="invalid">Es requerido</small>
+            }
 
-    <mat-form-field>
-        <mat-label>DESCRIPTION</mat-label>
-        <input matInput placeholder="Descripción" [formField]="categoriaForm.$form.descripcionCategoria">
-        @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.descripcionCategoria().touched()) {
-            <small class="invalid">Es requerido</small>
-        }
+            @if (categoriaForm.$form.nombreCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.nombreCategoria().touched()) {
+                <small class="invalid">Caracter mínimo 3</small>
+            }
+        </mat-form-field>
 
-        @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.descripcionCategoria().touched()) {
-            <small class="invalid">Caracter mínimo 15</small>
-        }
-    </mat-form-field>
+        <mat-form-field>
+            <mat-label>DESCRIPTION</mat-label>
+            <input matInput placeholder="Descripción" [formField]="categoriaForm.$form.descripcionCategoria">
+            @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'required') && categoriaForm.$form.descripcionCategoria().touched()) {
+                <small class="invalid">Es requerido</small>
+            }
 
-    <mat-slide-toggle class="estado" [formField]="categoriaForm.$form.estadoCategoria">
-        {{ categoriaForm.$form.estadoCategoria().value() ? 'Activo' : 'Inactivo' }}
-    </mat-slide-toggle>
+            @if (categoriaForm.$form.descripcionCategoria().errors().some(error => error.kind === 'minLength') && categoriaForm.$form.descripcionCategoria().touched()) {
+                <small class="invalid">Caracter mínimo 15</small>
+            }
+        </mat-form-field>
 
-    <button mat-flat-button type="submit" [disabled]="categoriaForm.isInvalid()">
-        <span>OK</span>
-        <mat-icon>done</mat-icon>
-    </button>    
+        <mat-slide-toggle class="estado" [formField]="categoriaForm.$form.estadoCategoria">
+            {{ categoriaForm.$form.estadoCategoria().value() ? 'Activo' : 'Inactivo' }}
+        </mat-slide-toggle>
+    </mat-dialog-content>
 
-    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/categoria">
-        <span>cancel</span>
-        <mat-icon>cancel</mat-icon>
-    </button>
+    <mat-dialog-actions align="end">
+        <button
+            mat-flat-button
+            type="button"
+            class="cancel-button"
+            [mat-dialog-close]="false"
+            [disabled]="$guardando()"
+        >
+            <span>cancel</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+
+        <button mat-flat-button type="submit" [disabled]="categoriaForm.isInvalid() || $guardando()">
+            <span>OK</span>
+            <mat-icon>done</mat-icon>
+        </button>
+    </mat-dialog-actions>
 </form>

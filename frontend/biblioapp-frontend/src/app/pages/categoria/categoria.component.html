@@ -1,5 +1,3 @@
-<router-outlet></router-outlet>
-
 <mat-form-field>
   <mat-label>Filter</mat-label>
   <input matInput (keyup)="applyFilter($event)" placeholder="Filosofia" #input>
@@ -35,7 +33,7 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> Acciones </th>
       <td mat-cell *matCellDef="let row">
-        <button mat-flat-button [routerLink]="['edit', row.idCategoria]">
+        <button mat-flat-button (click)="openDialog(row.idCategoria)">
         <!--button mat-flat-button routerLink="/pages/categoria/edit/{{row.idCategoria}}"-->
             <span>Edit</span>
             <mat-icon>edit</mat-icon>
@@ -58,7 +56,7 @@
 
   <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" aria-label="Select page of users"></mat-paginator>
 
-  <button mat-fab style="float: right;" routerLink="/pages/categoria/new">
+  <button mat-fab style="float: right;" (click)="openDialog()" aria-label="Nueva categoría">
     <mat-icon>add</mat-icon>
   </button>
 </div>

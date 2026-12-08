@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Listo (sin implementar) |
+| **Estado** | Implementado y probado |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `frontend/biblioapp-frontend` |
 | **Afecta** | `pages/categoria`, `pages/cliente`, `pages/libro`, `app.routes.ts` y el `AGENTS.md` del frontend |
@@ -148,23 +148,23 @@ El CSS se toca solo si hace falta para que el contenido se vea bien dentro del d
 
 En categoría, cliente y libro:
 
-* [ ] El botón flotante abre un diálogo vacío con el título de alta.
-* [ ] "Edit" abre el diálogo con el título de edición y el registro cargado (en libro, también la categoría y la portada actual).
-* [ ] OK guarda, cierra el diálogo, recarga el listado y muestra "CREADO!!" o "ACTUALIZADO!!".
-* [ ] Cancelar, Esc o un clic fuera cierran sin guardar, recargar ni avisar.
-* [ ] Con la petición en curso, no se puede cerrar el diálogo y pulsar OK o Enter no envía otra.
-* [ ] Un error deja el diálogo abierto con los datos, permite cerrarlo y muestra el aviso que ya existía.
-* [ ] Las validaciones y el botón OK deshabilitado se comportan como antes.
-* [ ] El foco entra en el diálogo al abrirlo y, al cancelar, vuelve al botón que lo abrió.
-* [ ] Eliminar con confirmación sigue funcionando.
+* [x] El botón flotante abre un diálogo vacío con el título de alta. — _Vitest, HTTP simulado._
+* [x] "Edit" abre el diálogo con el título de edición y el registro cargado (en libro, también la categoría y la portada actual). — _Vitest, HTTP simulado._
+* [x] OK guarda, cierra el diálogo, recarga el listado y muestra "CREADO!!" o "ACTUALIZADO!!". — _Vitest, HTTP simulado: se comprobó la petición enviada, no el guardado real._
+* [x] Cancelar, Esc o un clic fuera cierran sin guardar, recargar ni avisar. — _Vitest y Edge sin interfaz._
+* [x] Con la petición en curso, no se puede cerrar el diálogo y pulsar OK o Enter no envía otra. — _Edge sin interfaz con la respuesta retenida, y Vitest._
+* [x] Un error deja el diálogo abierto con los datos, permite cerrarlo y muestra el aviso que ya existía. — _Vitest: 409 en cliente; 400, 409, 500 y red en libro; 500 en categoría, que no tiene aviso._
+* [x] Las validaciones y el botón OK deshabilitado se comportan como antes. — _formularios y campos sin cambios; Vitest comprobó OK deshabilitado con el formulario vacío y con un archivo no admitido._
+* [x] El foco entra en el diálogo al abrirlo y, al cancelar, vuelve al botón que lo abrió. — _Edge sin interfaz, desde el botón flotante y "Edit", con Esc, Cancelar y clic fuera._
+* [x] Eliminar con confirmación sigue funcionando. — _Vitest, HTTP simulado._
 
 Generales:
 
-* [ ] Las rutas `new` y `edit/:id` ya no existen y los 3 listados se siguen mostrando.
-* [ ] En libro, la portada se sube al crear y al editar, y el formato automático del ISBN sigue funcionando.
-* [ ] En una pantalla pequeña, el contenido del diálogo de libro se desplaza y los botones quedan visibles.
-* [ ] `npm run build` termina sin errores.
-* [ ] `npm test` no tiene fallos nuevos (hoy ya fallan los 2 tests de `app.spec.ts`).
+* [x] Las rutas `new` y `edit/:id` ya no existen y los 3 listados se siguen mostrando. — _Edge sin interfaz._
+* [x] En libro, la portada se sube al crear y al editar, y el formato automático del ISBN sigue funcionando. — _con HTTP simulado y probado por el usuario contra el backend real._
+* [x] En una pantalla pequeña, el contenido del diálogo de libro se desplaza y los botones quedan visibles. — _Edge sin interfaz a 360x560, 640x360 y 320x400._
+* [x] `npm run build` termina sin errores. — _con el aviso de presupuesto que ya existía._
+* [x] `npm test` no tiene fallos nuevos (hoy ya fallan los 2 tests de `app.spec.ts`). — _solo fallan esos 2._
 
 ## Requisitos previos
 
@@ -183,12 +183,38 @@ Generales:
 
 ## Archivos
 
-<!-- Archivos modificados y qué cambió en cada uno. -->
+Rutas relativas a `frontend/biblioapp-frontend/`.
+
+| Archivo | Cambio |
+| --- | --- |
+| `src/app/pages/{categoria,cliente,libro}/<recurso>-edit/*.component.ts` | Exporta `<Recurso>DialogData`; el id llega por `MAT_DIALOG_DATA`; `$guardando` y `disableClose` mientras se guarda; al guardar solo cierra con `true`. Libro declara `CategoriaStore` y `$file` / `$fileError` son `signal`. |
+| `src/app/pages/{categoria,cliente,libro}/<recurso>-edit/*.component.html` | Título, `mat-dialog-content` con los mismos campos y `mat-dialog-actions` con Cancelar y OK. |
+| `src/app/pages/{categoria,cliente,libro}/<recurso>-edit/*.component.css` | `max-height` del contenido del diálogo. |
+| `src/app/pages/{categoria,cliente,libro}/<recurso>.component.{ts,html}` | `openDialog()`, que recarga y avisa; sin `<router-outlet>` ni `routerLink`; `aria-label` en el botón flotante de categoría. |
+| `src/app/app.routes.ts` | Sin las 6 rutas hijas ni los imports de los componentes de edición. |
+| `AGENTS.md` | La referencia de un CRUD es listado más diálogo. |
 
 ## Desviaciones
 
-<!-- Diferencias respecto a la Parte 1 y su motivo. -->
+* **CSS:** las 3 hojas de edición limitan el contenido a `min(65vh, calc(100vh - 10rem))`. Con el `65vh` de Material, a 640x360 y 320x400 los botones del diálogo de libro quedaban parcialmente fuera de la pantalla. Se aplicó a los 3 porque comparten la estructura.
+* Los botones conservan su texto actual (`cancel` y `OK`): "Cancelar" en la Parte 1 nombra la acción, y renombrar etiquetas está fuera del alcance.
 
 ## Verificación
 
-<!-- Comandos ejecutados con su resultado y qué quedó sin probar. -->
+**Compilado**
+
+* `npm run build`: sin errores. Sigue el aviso del presupuesto de 500 kB (paquete inicial: 928 kB; antes del cambio, 928 kB).
+* `npm test` (`ng test --watch=false`): solo fallan los 2 tests de `app.spec.ts`.
+
+**Probado con la API simulada** (nada se escribió en el backend ni en la base; las pruebas temporales se borraron)
+
+* Vitest con `HttpTestingController`: 21 pruebas pasan, sobre los 3 CRUD.
+* Edge sin interfaz sobre `ng serve`, interceptando las peticiones al puerto 9696: listados, foco, cierre, petición en curso, pantallas pequeñas y rutas eliminadas.
+
+**Probado por el usuario contra el backend real**
+
+* El usuario probó la feature y confirmó que funciona.
+
+**Sin probar**
+
+* Revisión de accesibilidad con AXE.

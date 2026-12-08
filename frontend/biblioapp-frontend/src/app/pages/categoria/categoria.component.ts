@@ -11,12 +11,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
 import { filter, switchMap } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { CategoriaDialogData, CategoriaEditComponent } from './categoria-edit/categoria-edit.component';
 
 @Component({
   imports: [
@@ -27,8 +27,6 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
     MatPaginatorModule,
     MatSortModule,
     MatIconModule,
-    RouterOutlet,
-    RouterLink,
     MatSnackBarModule
 ],
   providers: [CategoriaStore],
@@ -78,6 +76,21 @@ export class CategoriaComponent {
         this.notificationService.clear();
       }
     });
+  }
+
+  openDialog(idCategoria: number | null = null) {
+    this.dialog
+      .open<CategoriaEditComponent, CategoriaDialogData, boolean>(CategoriaEditComponent, {
+        data: { idCategoria },
+        width: '520px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .pipe(filter((guardado) => guardado === true))
+      .subscribe(() => {
+        this.categoriaStore.reload();
+        this.notificationService.notify(idCategoria !== null ? 'ACTUALIZADO!!' : 'CREADO!!');
+      });
   }
 
   delete(idCategoria: number){

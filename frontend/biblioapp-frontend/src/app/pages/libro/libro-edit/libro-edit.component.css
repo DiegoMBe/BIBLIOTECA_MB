@@ -1,6 +1,8 @@
 .example-container {
   display: flex;
   flex-direction: column;
+  /* En pantallas bajas deja sitio al título y a los botones del diálogo */
+  max-height: min(65vh, calc(100vh - 10rem));
 }
 
 .example-container > * {

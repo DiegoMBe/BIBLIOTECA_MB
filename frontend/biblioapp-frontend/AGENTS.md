@@ -28,7 +28,8 @@ No hay linter configurado. `.mcp.json` declara el servidor MCP `angular-cli`.
 
 ## Arquitectura (`src/app`)
 
-- `pages/<recurso>/`: pantallas. `categoria` (tabla) y `categoria-edit` (alta y edición, como ruta hija) son la referencia de un CRUD. `pages/layout` es el marco con la barra y el menú lateral.
+- `pages/<recurso>/`: pantallas. `categoria` (tabla) y `categoria-edit` (alta y edición, en un `MatDialog` que abre el listado) son la referencia de un CRUD. `pages/layout` es el marco con la barra y el menú lateral.
+- Diálogos de alta y edición: reciben el id por `MAT_DIALOG_DATA` (`null` es alta) y no se pueden cerrar mientras guardan. Al guardar solo se cierran con `true`; el listado recarga y avisa. No alcanzan los `providers` del listado, así que declaran los stores que usen.
 - `pages/forms/`: formularios con Signal Forms, con sus validaciones, en un `@Service({autoProvided: false})` que provee el componente.
 - `services/`: acceso a la API. Los CRUD extienden `GenericService<T>` y solo definen `url` (`/v1/<recurso-en-plural>`).
 - `store/`: lecturas (GET) con `httpResource`, también `@Service({autoProvided: false})`. Tras crear, editar o eliminar se llama a `reload()`.
