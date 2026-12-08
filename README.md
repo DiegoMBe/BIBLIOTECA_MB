@@ -28,6 +28,17 @@ con el lugar del código donde se cumple: entidades, endpoints, pantallas, specs
 
 ## Puesta en marcha
 
+> [!IMPORTANT]
+> **Para desplegar correctamente, sigue paso a paso el README de cada subproyecto, en este orden:**
+>
+> 1. [**README del backend**](backend/biblioapp-backend/README.md): `.env`, conexión a Supabase, bucket `photos`
+>    para las portadas, usuario de Supabase Auth y carga de datos de prueba.
+> 2. [**README del frontend**](frontend/biblioapp-frontend/README.md): URL de la API, puerto `4200` (CORS) y
+>    ejecución.
+>
+> Lo que sigue es solo un resumen y no reemplaza esos README. Si te saltas alguno de sus pasos, el backend puede no
+> arrancar, la subida de portadas falla o no se pueden registrar reservas.
+
 ### 1. Base de datos
 
 1. Crea un proyecto en [Supabase](https://supabase.com) (o una base PostgreSQL local).
@@ -37,6 +48,8 @@ con el lugar del código donde se cumple: entidades, endpoints, pantallas, specs
    (`ddl-auto: update`).
 
 ### 2. Backend
+
+**Sigue el [README del backend](backend/biblioapp-backend/README.md).** Resumen:
 
 ```bash
 cd backend/biblioapp-backend
@@ -53,7 +66,8 @@ cp .env.example .env          # completar DB_URL, DB_USERNAME, DB_PASSWORD y el 
 
 ### 3. Frontend
 
-Con el backend en marcha, en otra terminal:
+**Sigue el [README del frontend](frontend/biblioapp-frontend/README.md).** Resumen, con el backend en marcha y en
+otra terminal:
 
 ```bash
 cd frontend/biblioapp-frontend
