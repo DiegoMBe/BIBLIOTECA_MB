@@ -95,6 +95,11 @@ La API queda en **http://localhost:9696**. Para comprobar que responde:
 curl http://localhost:9696/v1/categorias
 ```
 
+> **Puerto y CORS.** El puerto `9696` está fijo en `src/main/resources/application.yaml` (`server.port`); no se
+> configura en el `.env`. Si lo cambias, actualiza también `HOST` en `src/environments/` del frontend, o sus
+> pantallas no cargarán datos. Además, el backend solo acepta peticiones (CORS) desde `http://localhost:4200`, el
+> puerto del frontend (`src/main/java/com/diegomb/util/CORS.java`).
+
 Otros comandos:
 
 ```bash

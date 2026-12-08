@@ -59,7 +59,9 @@ cp .env.example .env          # completar DB_URL, DB_USERNAME, DB_PASSWORD y el 
 
 - Ejecutar siempre desde `backend/biblioapp-backend`: el `.env` se lee del directorio de arranque.
 - La API queda en `http://localhost:9696`. Para comprobarla: `curl http://localhost:9696/v1/categorias`.
-- Las variables `SUPABASE_*` solo se usan para subir portadas de libros (Supabase Storage).
+- **Todas las variables del `.env` tienen que existir**, también las `SUPABASE_*`: `application.yaml` no tiene
+  valores por defecto y, si falta alguna, el backend no arranca. Las `SUPABASE_*` solo las usa la subida de portadas
+  (Supabase Storage): pueden quedar vacías si no vas a subir portadas, y entonces solo la subida responde `500`.
 - Para registrar reservas tienen que existir antes una categoría, libros, un cliente y el usuario de
   `RESERVA_ID_USUARIO`. `testdata/` trae datos de ejemplo y el orden para cargarlos:
   [Poblar datos](backend/biblioapp-backend/README.md#poblar-datos-antes-de-usar-las-reservas).
