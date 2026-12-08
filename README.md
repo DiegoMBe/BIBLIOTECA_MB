@@ -12,6 +12,14 @@ Proyecto final del curso **Java AI Full Stack** de MitoCode.
 El frontend consume la API con JSON en `http://localhost:9696` y se sirve en `http://localhost:4200`, el único
 origen que permite el CORS del backend.
 
+## Evaluación final
+
+Están implementados todos los requisitos del enunciado del trabajo final que no están marcados como opcionales. El
+único opcional, **Spring Security**, no se implementó.
+
+En [`.agents/evaluacion_final/evaluacion_final.md`](.agents/evaluacion_final/evaluacion_final.md) está cada requisito
+con el lugar del código donde se cumple: entidades, endpoints, pantallas, specs, agentes y entrega.
+
 ## Requisitos
 
 - **JDK 25**. Maven no hace falta: el backend trae el wrapper (`mvnw` / `mvnw.cmd`).
@@ -81,7 +89,8 @@ Las specs, subagentes, skills y workflows usados para desarrollar el proyecto so
 | Instrucciones para los agentes | `AGENTS.md` de la raíz, del backend y del frontend (`CLAUDE.md` los importa) |
 | Specs de features (escritas antes de implementar) | `.agents/features/<nombre>/spec/spec.md`, también dentro de `.agents/` en el backend y el frontend |
 | Subagentes (desarrollo backend, frontend y revisión) | `.agents/subagents/`, `backend/biblioapp-backend/.agents/subagents/`, `frontend/biblioapp-frontend/.agents/subagents/` |
-| Skills y workflows | `.agents/skills/`, `.agents/workflows/` y sus equivalentes en cada subproyecto |
+| Skills | `.agents/skills/` de la raíz, del backend y del frontend |
+| Workflow (orquesta subagentes) | `backend/biblioapp-backend/.agents/workflows/generate-full-entity-flow.md` |
 
 ## Seguridad
 
