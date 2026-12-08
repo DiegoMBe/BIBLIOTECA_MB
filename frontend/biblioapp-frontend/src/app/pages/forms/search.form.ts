@@ -48,6 +48,9 @@ export class SearchForm {
         return (fechaValida(m.fechaInicio) || fechaValida(m.fechaFin)) && this.rangoFechasValido();
       case 3:
         return conTexto(m.isbn) || conTexto(m.titulo) || conTexto(m.autor);
+      case 4:
+        // Todas: no tiene campos, siempre se puede buscar
+        return true;
       default:
         return false;
     }

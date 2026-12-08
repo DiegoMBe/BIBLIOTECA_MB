@@ -42,6 +42,7 @@ export const PESTANA_NUMERO = 0;
 export const PESTANA_CLIENTE = 1;
 export const PESTANA_FECHAS = 2;
 export const PESTANA_LIBRO = 3;
+export const PESTANA_TODAS = 4;
 
 // Para buscar clientes sin distinguir mayúsculas ni tildes
 const normalizar = (texto: string) =>
@@ -225,6 +226,9 @@ export class SearchComponent {
         this.searchStore.searchByLibro(
           new FilterReserva(textoONull(m.isbn), textoONull(m.titulo), textoONull(m.autor)),
         );
+        break;
+      case PESTANA_TODAS:
+        this.searchStore.searchAll();
         break;
     }
   }

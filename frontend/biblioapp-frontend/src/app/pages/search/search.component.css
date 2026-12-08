@@ -67,3 +67,7 @@ table {
 .oculto {
   display: none;
 }
+
+.ayuda {
+  margin: 0 0 8px;
+}

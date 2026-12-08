@@ -105,7 +105,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Estado actual
 
 - `categoria`, `cliente` y `libro` tienen el CRUD completo. La opción Reporte del menú aún no tiene ruta.
-- Search abre `pages/search` (`SearchComponent`): búsqueda de reservas en 4 pestañas (N.º, cliente, fechas y libro) con un solo botón Buscar, tabla y diálogo de detalle. Las búsquedas GET van por un `httpResource` en `SearchStore`; la de libro es un `POST` por `ReservaService.searchByLibro`.
+- Search abre `pages/search` (`SearchComponent`): búsqueda de reservas en 5 pestañas (N.º, cliente, fechas, libro y Todas, que lista todas las reservas) con un solo botón Buscar, tabla y diálogo de detalle. Las búsquedas GET van por un `httpResource` en `SearchStore`; la de libro es un `POST` por `ReservaService.searchByLibro`.
 - Registrar Reserva W. abre `pages/reserva-wizard` (`ReservaWizardComponent`): un `mat-stepper` de 3 pasos (cliente, libros, confirmar) que hace un solo `POST /v1/reservas` con `ReservaService`. Usa carga diferida (`loadComponent`): con `component` el paquete inicial pasaba el límite de error de 1 MB.
 - El formulario de libro sube la portada (JPEG, PNG o WebP, máx. 2 MB): `LibroService` sobrescribe `save` y `update` para enviar `multipart/form-data`. El listado muestra la miniatura.
 - Las rutas se cargan de forma directa (`component`), todavía sin lazy loading, salvo `pages/reserva-wizard` y `pages/search`.

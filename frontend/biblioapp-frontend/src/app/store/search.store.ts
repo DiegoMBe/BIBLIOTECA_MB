@@ -7,14 +7,15 @@ import { NotificationService } from '../services/notification.service';
 import { ReservaService } from '../services/reserva.service';
 
 // Para armar el aviso de un 404 según la búsqueda que lo produjo
-type ModoGet = { tipo: 'id'; idReserva: number } | { tipo: 'cliente' } | { tipo: 'fechas' };
+type ModoGet =
+  { tipo: 'id'; idReserva: number } | { tipo: 'cliente' } | { tipo: 'fechas' } | { tipo: 'todas' };
 
 @Service({ autoProvided: false })
 export class SearchStore {
   private readonly reservaService = inject(ReservaService);
   private readonly notificationService = inject(NotificationService);
 
-  // Las búsquedas GET (N.º, cliente, fechas) van por un único httpResource.
+  // Las búsquedas GET (N.º, cliente, fechas, todas) van por un único httpResource.
   // Mientras $getRequest sea undefined el recurso está inactivo y no hace ninguna petición
   private readonly $getRequest = signal<HttpResourceRequest | undefined>(undefined);
   private modoGet: ModoGet | null = null;
@@ -66,6 +67,10 @@ export class SearchStore {
 
   searchByDates(date1: string | null, date2: string | null) {
     this.buscarGet(this.reservaService.byDatesRequest(date1, date2), { tipo: 'fechas' });
+  }
+
+  searchAll() {
+    this.buscarGet(this.reservaService.allRequest(), { tipo: 'todas' });
   }
 
   searchByLibro(filter: FilterReserva) {

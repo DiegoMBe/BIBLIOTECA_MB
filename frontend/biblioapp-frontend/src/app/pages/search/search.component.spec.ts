@@ -12,6 +12,7 @@ import {
   PESTANA_FECHAS,
   PESTANA_LIBRO,
   PESTANA_NUMERO,
+  PESTANA_TODAS,
   SearchComponent,
 } from './search.component';
 
@@ -161,6 +162,30 @@ describe('SearchComponent', () => {
     req.flush([reserva(4, 2)]);
     await fixture.whenStable();
     expect(filas()[0].libros.length).toBe(2);
+  });
+
+  it('la pestaña Todas lista todas las reservas con GET /v1/reservas', async () => {
+    await enPestana(PESTANA_TODAS);
+    // No tiene campos: Buscar está habilitado de entrada
+    expect(search.$puedeBuscar()).toBe(true);
+    await buscar();
+    const req = httpMock.expectOne((r) => r.url === RESERVAS_URL);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.keys().length).toBe(0);
+    req.flush([reserva(3, 2), reserva(2), reserva(1, 3)]);
+    await fixture.whenStable();
+    expect(filas().map((r) => r.idReserva)).toEqual([3, 2, 1]);
+  });
+
+  it('la pestaña Todas sin reservas muestra "No se encontraron reservas"', async () => {
+    await enPestana(PESTANA_TODAS);
+    await buscar();
+    httpMock.expectOne(RESERVAS_URL).flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(filas().length).toBe(0);
+    const estado = fixture.debugElement.query(By.css('.estado')).nativeElement as HTMLElement;
+    expect(estado.textContent).toContain('No se encontraron reservas');
   });
 
   it('una búsqueda en otra pestaña reemplaza los resultados', async () => {

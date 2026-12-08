@@ -18,6 +18,11 @@ export class ReservaService extends GenericService<Reserva> {
   }
 
   // Requests para el httpResource de SearchStore (las búsquedas GET)
+  // Todas las reservas (pestaña Todas), de la más reciente a la más antigua
+  allRequest(): HttpResourceRequest {
+    return { url: this.url };
+  }
+
   byIdRequest(idReserva: number): HttpResourceRequest {
     return { url: `${this.url}/${idReserva}` };
   }
