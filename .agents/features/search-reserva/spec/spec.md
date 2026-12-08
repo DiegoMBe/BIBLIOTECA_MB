@@ -48,7 +48,7 @@ Dentro:
 
 Fuera:
 
-* Cambios en entidades, tablas o en `ConsultaReservaDTO`.
+* Cambios en entidades o tablas. `ConsultaReservaDTO` solo cambia por la enmienda de portadas (campo `foto`).
 * Combinar varios modos en una misma búsqueda (por ejemplo, cliente + fechas).
 * Paginación, orden o filtros en el servidor.
 * Anular, editar o devolver reservas desde la búsqueda (el backend no tiene `PUT` ni `DELETE` de reservas).
@@ -164,7 +164,7 @@ los `providers` del componente (cada visita a la pantalla empieza vacía). Campo
 | --- | --- |
 | N.º de reserva | `idReserva` entero mayor que 0 |
 | Cliente | hay un cliente elegido de la lista (`idCliente` no nulo) |
-| Fechas | `fechaInicio` y `fechaFin` informadas (el `mat-date-range-input` ya impide un fin anterior al inicio) |
+| Fechas | al menos una de `fechaInicio` / `fechaFin` válida; si están las dos, desde ≤ hasta; ningún campo con texto que no sea una fecha (ver la enmienda) |
 | Libro | `isbn`, `titulo` o `autor` con texto (sin contar espacios) |
 
 También se deshabilita mientras `$loading()` es `true`.
@@ -176,8 +176,9 @@ filtrado en memoria por nombres, apellidos o cédula sin distinguir mayúsculas 
 Opción deshabilitada "Sin resultados" si el filtro no encuentra nada. Mientras carga, `mat-progress-bar`; con error,
 mensaje y botón Reintentar (`reload()`).
 
-**Fechas sin dependencias nuevas.** `mat-date-range-input` con `provideNativeDateAdapter()` en los `providers` del
-componente. Las fechas se formatean como `yyyy-MM-dd` con `formatDate` de `@angular/common` y viajan en `HttpParams`.
+**Fechas sin dependencias nuevas.** Dos `mat-datepicker` independientes (Desde y Hasta) en español y con formato
+`dd/MM/yyyy`; ver "Amendment: fechas en español y búsqueda con una sola fecha". Al backend viajan como `yyyy-MM-dd`
+(`formatDate` de `@angular/common`, en `HttpParams`); la que falta no se envía.
 
 **Buscar con Enter.** El contenido de cada pestaña va dentro de un `<form (submit)>` que llama al mismo método que el
 botón Buscar; si la pestaña activa no es válida o hay una búsqueda en curso, no hace nada. El botón Buscar queda fuera
@@ -255,11 +256,11 @@ Los errores llegan como `CustomErrorTemplate` (`datetime`, `message`, `details`)
 
 | Parámetro | Tipo | Obligatorio | Formato |
 | --- | --- | --- | --- |
-| `date1` | `LocalDate` | sí | `yyyy-MM-dd` (primer día, incluido) |
-| `date2` | `LocalDate` | sí | `yyyy-MM-dd` (último día, incluido completo) |
+| `date1` | `LocalDate` | no (al menos una de las dos) | `yyyy-MM-dd` (primer día, incluido). Sin él: sin límite inicial |
+| `date2` | `LocalDate` | no (al menos una de las dos) | `yyyy-MM-dd` (último día, incluido completo). Sin él: sin límite final |
 
-Errores: `400` si falta un parámetro o llega vacío (`date1=`; Spring lo convierte a `null` y lanza la misma excepción)
-(`MISSING PARAMETER: <nombre>`), si una fecha no tiene el formato
+Errores: `400` si no llega ninguna de las dos fechas (o llegan vacías) (`DEBE INDICAR AL MENOS UNA FECHA`), si una fecha
+no tiene el formato
 (`INVALID VALUE FOR <nombre>: <valor>`) o si `date1 > date2` (`FECHA INICIAL POSTERIOR A LA FECHA FINAL`).
 
 **`POST /v1/reservas/search/libro`**
@@ -331,7 +332,7 @@ Rutas relativas a `frontend/biblioapp-frontend/src/app/`.
   `searchByLibro` y `clear`.
 * **`pages/forms/search.form.ts`**: `SearchForm` con los 7 campos y las reglas de validez por pestaña.
 * **`pages/search/search.component.{ts,html,css}`**: pestañas, botones Buscar y Limpiar, tabla y apertura del
-  diálogo. `providers: [SearchForm, SearchStore, ClienteStore, provideNativeDateAdapter()]`.
+  diálogo. `providers: [SearchForm, SearchStore, ClienteStore, provideDatepickerEs()]` (ver la enmienda).
 * **`pages/search/search-dialog/search-dialog.component.ts`**: diálogo de detalle (plantilla en línea, es pequeño).
 * **`pages/search/search.component.spec.ts`**: pruebas Vitest con `HttpTestingController`.
 * **`app.routes.ts`**: ruta `pages/search` con `loadComponent`.
@@ -365,7 +366,8 @@ Backend (probado con `curl` contra la app levantada):
 * [x] Un rango que incluye varias reservas las devuelve ordenadas de la más reciente a la más antigua.
 * [x] `date1 > date2` devuelve `400` con `FECHA INICIAL POSTERIOR A LA FECHA FINAL`.
 * [x] Una fecha mal escrita (`date1=01-12-2026`) devuelve `400`, no `500`.
-* [x] Sin `date1`, o con `date1=` vacío, devuelve `400` con `MISSING PARAMETER: date1`, no `500`.
+* [x] Sin ninguna fecha (o con las dos vacías) devuelve `400` con `DEBE INDICAR AL MENOS UNA FECHA`. _(Reemplaza al
+  criterio anterior "sin `date1` → `MISSING PARAMETER`", que se cumplió antes de la enmienda.)_
 * [x] `POST /search/libro` con un ISBN exacto devuelve las reservas que incluyen ese libro, tanto con guiones
   (`978-0-00-000001-1`) como sin ellos (`9780000000011`).
 * [x] `POST /search/libro` con un `titulo` parcial en mayúsculas o minúsculas devuelve las mismas reservas.
@@ -398,6 +400,87 @@ Frontend:
   `app.spec.ts`).
 * [x] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe) y el tamaño del paquete
   inicial no crece de forma notable (la pantalla va en un chunk aparte).
+
+## Amendment: fechas en español y búsqueda con una sola fecha
+
+Cambio pedido después de implementar y probar la feature (2026-12-08). Reemplaza lo que la Parte 1 decía sobre el
+`mat-date-range-input` y sobre `date1`/`date2` obligatorios.
+
+**Backend.**
+
+* `date1` y `date2` pasan a ser opcionales (`@RequestParam(required = false)`), pero tiene que llegar al menos una:
+  sin ninguna, `ModelValidationException("DEBE INDICAR AL MENOS UNA FECHA")` → `400`. `date1=` vacío cuenta como
+  ausente.
+* Solo `date1`: reservas desde ese día (incluido) en adelante. Solo `date2`: reservas hasta ese día (incluido completo)
+  hacia atrás. Las dos: igual que antes (y `400` si `date1 > date2`).
+* Se mantiene una sola consulta (`searchByDates(desde, hasta)`): el service reemplaza el límite que falta por las
+  constantes `SIN_LIMITE_INFERIOR = 1900-01-01 00:00` y `SIN_LIMITE_SUPERIOR = 9999-12-31 00:00`. Así no hacen falta
+  parámetros `null` en el JPQL de fechas ni tres consultas distintas.
+* El handler de `MissingServletRequestParameterException` se conserva para el resto de la API, aunque este endpoint
+  ya no lo usa.
+
+**Frontend.**
+
+* Dos `mat-datepicker` independientes, **Desde** y **Hasta**, en lugar del `mat-date-range-input`: con el selector de
+  rango el primer clic siempre marca el inicio, así que no se podía elegir solo "hasta".
+* **Al hacer clic en el campo se abre el calendario** (`(click)="picker.open()"`). No se abre con el foco: al cerrarse,
+  el calendario devuelve el foco al campo y se volvería a abrir. Con teclado se puede escribir la fecha o usar el
+  botón del calendario.
+* **Formato `dd/MM/yyyy`** al mostrar y al escribir, y **calendario en español** (meses y días en español, semana de
+  lunes a domingo, botones y etiquetas traducidos). Sin librerías nuevas: `shared/datepicker/datepicker-es.ts` define
+  `EsDateAdapter` (extiende `NativeDateAdapter`: `parse` y `format` en `dd/MM/yyyy`, primer día lunes),
+  `ES_DATE_FORMATS`, `EsDatepickerIntl` (textos en español) y `provideDatepickerEs()`, que reemplaza a
+  `provideNativeDateAdapter()` en los `providers` del componente. `MAT_DATE_LOCALE` = `es-ES`.
+* Una fecha escrita que no existe o no tiene el formato (`31/02/2026`, `2026-12-07`) es inválida: el campo queda sin
+  valor y **Buscar se deshabilita** con el aviso "Escribe la fecha como dd/mm/aaaa". Sin esto se buscaría como si el
+  campo estuviera vacío.
+* Desde no puede ser posterior a Hasta: los calendarios lo impiden (`[max]` / `[min]` cruzados) y, si se escribe a
+  mano, Buscar se deshabilita con el aviso "La fecha desde no puede ser posterior a la fecha hasta".
+* Cada campo lleva la pista "Vacío: sin límite inicial" / "Vacío: sin límite final".
+
+Criterios de la enmienda:
+
+* [x] `GET /search/dates` solo con `date1` devuelve las reservas de ese día en adelante. — _`curl`: `date1=2026-12-07` →
+  9 y 8._
+* [x] `GET /search/dates` solo con `date2` devuelve las reservas hasta ese día incluido. — _`curl`: `date2=2026-12-01` →
+  6, 5, 4, 3, 2 y 1 (todas las del 01/12)._
+* [x] Sin ninguna fecha → `400` `DEBE INDICAR AL MENOS UNA FECHA`. — _`curl`, sin parámetros y con `date1=&date2=`._
+* [x] Los campos Desde y Hasta muestran y aceptan fechas `dd/mm/aaaa`. — _probado por el usuario; Vitest del adaptador._
+* [x] Al hacer clic en Desde o en Hasta se abre el calendario, en español y con la semana empezando el lunes. —
+  _probado por el usuario._
+* [x] Se puede buscar solo con Desde o solo con Hasta; sin ninguna, Buscar está deshabilitado. — _probado por el
+  usuario y Vitest._
+* [x] Una fecha escrita inválida o Desde posterior a Hasta deshabilita Buscar y muestra el aviso. — _Vitest y probado
+  por el usuario._
+* [x] Las pruebas Vitest pasan (17 de la pantalla y 4 del adaptador). — _ver Parte 2._
+
+## Amendment: portada de los libros en el detalle
+
+Cambio pedido después de la enmienda de fechas (2026-12-08).
+
+**Backend.** `ConsultaReservaDTO.LibroReservado` agrega `foto` (`String`, la `fotoUrl` del libro). Con
+`@JsonInclude(NON_NULL)` se omite si el libro no tiene portada. `convertToConsultaDto` la llena. Es un campo nuevo:
+no cambia los existentes ni afecta al wizard. Se eligió esto en vez de pedir `GET /v1/libros` desde el diálogo y
+cruzar por id, que sumaba una petición por cada detalle abierto.
+
+**Frontend.** `LibroReservado` agrega `foto?: string`. En el diálogo de detalle cada libro muestra su portada a la
+izquierda (40×56, rectangular como en el listado de libros, `alt="Portada de <título>"`, `loading="lazy"`), o el icono
+`menu_book` si no tiene. **Al pasar el mouse sobre la portada se amplía 1,8 veces** (`transform: scale(1.8)` desde el
+borde izquierdo, con sombra y una transición de 150 ms) sin mover el resto de la lista; con
+`prefers-reduced-motion` no hay transición. La lista tiene margen arriba y abajo y el item deja ver lo que sobresale,
+para que la portada ampliada no se corte.
+
+Criterios de la enmienda:
+
+* [x] `GET /v1/reservas/{id}` y las búsquedas devuelven `foto` en los libros que tienen portada y la omiten en los
+  que no. — _`curl`: la reserva 9 y una búsqueda por título (16 libros) traen `foto` en todos. Hoy ningún libro de la
+  BD está sin portada, así que la omisión se comprobó por inspección (`@JsonInclude(NON_NULL)`) y con la prueba del
+  diálogo (icono sin foto)._
+* [x] El diálogo de detalle muestra la portada de cada libro, o el icono si no tiene. — _probado por el usuario;
+  el icono, con Vitest._
+* [x] Al pasar el mouse por una portada se amplía sin cortarse ni mover la lista, y vuelve a su tamaño al salir. —
+  _probado por el usuario._
+* [x] La prueba Vitest del diálogo pasa (portada con `src` y `alt`, icono sin foto). — _ver Parte 2._
 
 ## Prerequisites
 
@@ -449,6 +532,30 @@ Fecha: 2026-12-08.
   comentario de cabecera actualizado), `app.routes.ts` (ruta `pages/search` con `loadComponent`) y el "Estado
   actual" del `AGENTS.md` del frontend.
 * `layout.component.html` no cambió (ya apuntaba a `/pages/search`). `package.json` sin cambios.
+
+### Enmienda de fechas (2026-12-08)
+
+* Backend: `ReservaController.searchByDates` con `date1`/`date2` opcionales; `ReservaServiceImpl.searchByDates` con
+  las constantes `SIN_LIMITE_INFERIOR` / `SIN_LIMITE_SUPERIOR` y el `400` sin fechas. Compila (`./mvnw -q -DskipTests
+  compile`, JDK 25).
+* Frontend: nuevo `shared/datepicker/datepicker-es.ts` (+ `datepicker-es.spec.ts`, 4 pruebas); `ReservaService.
+  byDatesRequest` omite la fecha que falta; `SearchForm.pestanaValida(2)` y `rangoFechasValido()`; el componente usa
+  `provideDatepickerEs()`, dos `mat-datepicker`, `$textoDesde` / `$textoHasta` para detectar texto inválido y Limpiar
+  también los vacía. 3 pruebas nuevas en `search.component.spec.ts` (solo desde, solo hasta, texto inválido y rango
+  invertido) y 2 ajustadas a las reglas nuevas.
+* Verificado el 2026-12-08 con `curl` contra el backend reiniciado (solo desde, solo hasta, ninguna, vacías y ambas)
+  y por el usuario en el navegador.
+* `npm test`: 29 pasan, fallan solo las 2 de `app.spec.ts`. `npm run build` sin errores: inicial 957,99 kB, chunk
+  `search-component` 160 kB (menos que con el `mat-date-range-input`).
+
+### Enmienda de portadas (2026-12-08)
+
+* Backend: `dto/ConsultaReservaDTO.java` (`LibroReservado.foto`) y `controller/ReservaController.java`
+  (`convertToConsultaDto` pasa `getFotoUrl()`). Compila (`./mvnw -q -DskipTests compile`, JDK 25).
+* Frontend: `model/consulta-reserva.ts` (`foto?`), `pages/search/search-dialog/search-dialog.component.ts` (portada,
+  icono, estilos de ampliación) y nuevo `search-dialog.component.spec.ts` (1 prueba).
+* `npm test`: 30 pasan, fallan solo las 2 de `app.spec.ts`. `npm run build` sin errores (inicial 957,99 kB).
+* Verificado el 2026-12-08 con `curl` contra el backend reiniciado y por el usuario en el navegador.
 
 ## Deviations / notes
 
