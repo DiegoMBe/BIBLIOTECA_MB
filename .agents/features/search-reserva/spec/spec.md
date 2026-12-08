@@ -482,6 +482,34 @@ Criterios de la enmienda:
   _probado por el usuario._
 * [x] La prueba Vitest del diálogo pasa (portada con `src` y `alt`, icono sin foto). — _ver Parte 2._
 
+## Amendment: pestaña Todas
+
+Cambio pedido tras revisar el enunciado del examen (2026-12-08): pide "una pantalla para listar las reservas
+realizadas", y Search solo mostraba reservas después de buscar con un criterio.
+
+**Solo frontend.** El backend ya tenía `GET /v1/reservas` (consult-reserva), que devuelve todas las reservas como
+`ConsultaReservaDTO`, ordenadas por `fechaReserva desc, idReserva desc`.
+
+* Quinta pestaña **Todas** al final del `mat-tab-group` (`PESTANA_TODAS = 4`), para no cambiar los índices de las
+  otras cuatro. No tiene campos: solo el texto "Lista todas las reservas registradas, de la más reciente a la más
+  antigua."
+* `SearchForm.pestanaValida(4)` siempre es `true`: Buscar queda habilitado (salvo con una búsqueda en curso).
+* `ReservaService.allRequest()` arma `GET /v1/reservas` sin parámetros, y `SearchStore.searchAll()` lo lanza por el
+  mismo `httpResource` que las otras búsquedas `GET` (modo `todas`). Reutiliza la tabla, el contador, el paginador,
+  el orden, Limpiar, Enter, la repetición de la misma búsqueda y los avisos de error.
+* Se mantiene "No sale ninguna petición a `/v1/reservas` antes del primer Buscar": la pantalla no carga el listado al
+  abrir (esa era la opción 1, descartada por el usuario).
+
+Criterios de la enmienda:
+
+* [x] La pestaña Todas aparece en quinto lugar y Buscar está habilitado sin escribir nada. — _Vitest._
+* [x] Buscar en Todas hace `GET /v1/reservas` sin parámetros y muestra todas las reservas en la tabla. — _Vitest._
+* [x] Sin reservas, muestra "No se encontraron reservas". — _Vitest._
+* [x] En el navegador, contra el backend real, Todas lista las reservas registradas con su detalle. — _probado por
+  el usuario (2026-12-08)._
+* [x] `search.component.spec.ts`: 19 pruebas pasan; `npm test`: 32 pasan y fallan solo las 2 de `app.spec.ts` que ya
+  fallaban. `npm run build` sin errores, solo el aviso de presupuesto que ya existía.
+
 ## Prerequisites
 
 * `.env` del backend con acceso a la BD de Supabase y la app levantada en el puerto 9696
