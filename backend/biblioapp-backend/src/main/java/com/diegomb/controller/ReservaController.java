@@ -6,6 +6,7 @@ import com.diegomb.model.Reserva;
 import com.diegomb.service.IReservaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
@@ -40,6 +42,27 @@ public class ReservaController {
     public ResponseEntity<List<ConsultaReservaDTO>> findByCliente(@PathVariable Integer idCliente) throws Exception {
         List<ConsultaReservaDTO> list = service.findByCliente(idCliente).stream().map(this::convertToConsultaDto).toList();
         return ResponseEntity.ok(list);
+    }
+
+    // Fechas sin hora (yyyy-MM-dd), ambos días incluidos. Un formato inválido da 400 (MethodArgumentTypeMismatchException)
+    @GetMapping("/search/dates")
+    public ResponseEntity<List<ConsultaReservaDTO>> searchByDates(
+            @RequestParam("date1") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date1,
+            @RequestParam("date2") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date2) throws Exception {
+        List<ConsultaReservaDTO> list = service.searchByDates(date1, date2).stream().map(this::convertToConsultaDto).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    // POST con cuerpo: isbn exacto O titulo parcial O autor parcial. Sin @Valid: valida el service
+    @PostMapping("/search/libro")
+    public ResponseEntity<List<ConsultaReservaDTO>> searchByLibro(@RequestBody FilterReservaDTO filterDTO) throws Exception {
+        List<ConsultaReservaDTO> list = service.searchByLibro(filterDTO.isbn(), filterDTO.titulo(), filterDTO.autor())
+                .stream().map(this::convertToConsultaDto).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    // Filtro de la búsqueda por libro: solo lo usa este endpoint, por eso no va en el paquete dto
+    public record FilterReservaDTO(String isbn, String titulo, String autor) {
     }
 
     @PostMapping

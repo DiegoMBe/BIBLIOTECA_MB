@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -76,6 +77,13 @@ public class ResponseExceptionHandler { //extends ResponseEntityExceptionHandler
     public ResponseEntity<CustomErrorTemplate> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, WebRequest request) {
         String msg = "INVALID VALUE FOR " + ex.getName() + ": " + ex.getValue();
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    // Parámetro obligatorio ausente o vacío (?date1=): sin este handler caería en el genérico (500)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<CustomErrorTemplate> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), "MISSING PARAMETER: " + ex.getParameterName(), request.getDescription(false));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 

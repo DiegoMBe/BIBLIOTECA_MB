@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -108,5 +109,30 @@ public class ReservaServiceImpl extends CRUDImpl<Reserva, Integer> implements IR
             throw new ModelNotFoundException("CLIENTE ID NOT FOUND: " + idCliente);
         }
         return repo.findByCliente(idCliente);
+    }
+
+    @Override
+    public List<Reserva> searchByDates(LocalDate date1, LocalDate date2) throws Exception {
+        if (date1.isAfter(date2)) {
+            throw new ModelValidationException("FECHA INICIAL POSTERIOR A LA FECHA FINAL");
+        }
+        // Los dos días completos: [date1 00:00, date2 + 1 día 00:00)
+        return repo.searchByDates(date1.atStartOfDay(), date2.plusDays(1).atStartOfDay());
+    }
+
+    @Override
+    public List<Reserva> searchByLibro(String isbn, String titulo, String autor) throws Exception {
+        String isbnLimpio = blankToNull(isbn == null ? null : isbn.replace("-", "").replace(" ", ""));
+        String tituloLimpio = blankToNull(titulo);
+        String autorLimpio = blankToNull(autor);
+        if (isbnLimpio == null && tituloLimpio == null && autorLimpio == null) {
+            throw new ModelValidationException("DEBE INDICAR ISBN, TITULO O AUTOR");
+        }
+        return repo.searchByLibro(isbnLimpio, tituloLimpio, autorLimpio);
+    }
+
+    // Texto recortado, o null si viene vacío
+    private String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
