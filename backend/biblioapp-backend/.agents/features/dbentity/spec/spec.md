@@ -146,24 +146,24 @@ terminar, se borra el test.
 
 ## Acceptance Criteria
 
-* [ ] Las ocho entidades existen en `com.diegomb.model` y todas las columnas del diagrama están mapeadas.
-* [ ] `Categoria` y `Libro` conservan su contenido actual (comentarios y `fotoUrl` incluidos).
-* [ ] `./mvnw -DskipTests compile` pasa.
-* [ ] Al arrancar se crean las diez tablas del diagrama, todas con el prefijo `t_`.
-* [ ] `t_usuario`, `t_rol` y `t_menu` aceptan una fila con un id elegido a mano; las otras cinco tablas con
+* [x] Las ocho entidades existen en `com.diegomb.model` y todas las columnas del diagrama están mapeadas.
+* [x] `Categoria` y `Libro` conservan su contenido actual (comentarios y `fotoUrl` incluidos).
+* [x] `./mvnw -DskipTests compile` pasa.
+* [x] Al arrancar se crean las diez tablas del diagrama, todas con el prefijo `t_`.
+* [x] `t_usuario`, `t_rol` y `t_menu` aceptan una fila con un id elegido a mano; las otras cinco tablas con
   entidad lo generan.
-* [ ] Cada `@ManyToOne` y cada `@JoinTable` declaran `@ForeignKey` con nombre, en minúsculas, y esos nombres
+* [x] Cada `@ManyToOne` y cada `@JoinTable` declaran `@ForeignKey` con nombre, en minúsculas, y esos nombres
   exactos (11 FKs) aparecen en la base de datos.
-* [ ] Un libro no se puede guardar sin categoría, ni una reserva sin cliente o usuario, ni un detalle sin reserva
+* [x] Un libro no se puede guardar sin categoría, ni una reserva sin cliente o usuario, ni un detalle sin reserva
   o libro.
-* [ ] Guardar una `Reserva` con su lista `detalleReserva` persiste las filas de `t_detalle_reserva` por cascade, y
+* [x] Guardar una `Reserva` con su lista `detalleReserva` persiste las filas de `t_detalle_reserva` por cascade, y
   borrar la `Reserva` las elimina.
-* [ ] `cedula`, `email` del cliente, `nombre_usuario`, `correo_electronico` y `nombre` del rol rechazan duplicados.
-* [ ] `t_usuario_rol` y `t_menu_rol` rechazan el mismo par dos veces (`uk_usuario_rol`, `uk_menu_rol`).
-* [ ] Al leer una `Reserva`, su lista `detalleReserva` llega ordenada por `idDetalle`.
-* [ ] `DetalleReserva.reserva` lleva `@ToString.Exclude`, y llamar a `toString()` sobre una `Reserva` con detalles
+* [x] `cedula`, `email` del cliente, `nombre_usuario`, `correo_electronico` y `nombre` del rol rechazan duplicados.
+* [x] `t_usuario_rol` y `t_menu_rol` rechazan el mismo par dos veces (`uk_usuario_rol`, `uk_menu_rol`).
+* [x] Al leer una `Reserva`, su lista `detalleReserva` llega ordenada por `idDetalle`.
+* [x] `DetalleReserva.reserva` lleva `@ToString.Exclude`, y llamar a `toString()` sobre una `Reserva` con detalles
   no produce `StackOverflowError`.
-* [ ] `.agents/features/dbentity/resources/sql_output/schema-backup.sql` existe y contiene las diez tablas con sus
+* [x] `.agents/features/dbentity/resources/sql_output/schema-backup.sql` existe y contiene las diez tablas con sus
   claves foráneas con nombre.
 
 ## Prerequisites

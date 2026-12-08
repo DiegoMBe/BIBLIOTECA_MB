@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Implementado; subida y actualización de fotos probadas con Supabase real. Faltan otros criterios (ver "Avance") |
+| **Estado** | Implementado y probado |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `backend/biblioapp-backend` + `frontend/biblioapp-frontend` |
 | **Afecta** | `LibroController`, `ILibroService`, `LibroServiceImpl`, `ResponseExceptionHandler`, `application.yaml`, `.env.example`, servicio y pantallas de libro del frontend, `README.md` del backend y los `AGENTS.md` |
@@ -125,18 +125,18 @@ Errores (todos con `CustomErrorTemplate`):
 
 * [x] Crear un libro con archivo guarda el objeto en el bucket y persiste su URL pública en `fotoUrl`.
 * [x] La URL pública responde con el `Content-Type` de la imagen y se ve en el navegador.
-* [ ] Crear un libro sin archivo funciona y deja `fotoUrl` vacío.
-* [ ] Actualizar un libro sin archivo, reenviando `foto`, conserva la portada.
+* [x] Crear un libro sin archivo funciona y deja `fotoUrl` vacío.
+* [x] Actualizar un libro sin archivo, reenviando `foto`, conserva la portada.
 * [x] Actualizar un libro con archivo reemplaza la URL guardada.
-* [ ] `POST` y `PUT` con `application/json` siguen funcionando como antes.
+* [x] `POST` y `PUT` con `application/json` siguen funcionando como antes.
 * [x] Un SVG, un GIF o un archivo de texto renombrado a `.jpg` se rechazan con `400`.
-* [ ] Un archivo mayor de 2 MB se rechaza con `400`, y el navegador recibe ese código (no un error de red).
+* [x] Un archivo mayor de 2 MB se rechaza con `400`, y el navegador recibe ese código (no un error de red).
 * [x] Un `409` (ISBN repetido o categoría inexistente) no sube nada al bucket.
-* [ ] Pulsar OK o Enter varias veces mientras se guarda envía una sola petición.
-* [ ] Ante un `400`, `500` o error de red, la pantalla muestra un aviso y se queda en el formulario.
-* [ ] El listado muestra la portada, o un icono cuando el libro no tiene.
-* [ ] Se mantienen las reglas actuales de `disponible` (alta: 10 por defecto; edición: conserva el valor).
-* [ ] Backend (`./mvnw clean package`) y frontend (`npm run build`) compilan.
+* [x] Pulsar OK o Enter varias veces mientras se guarda envía una sola petición.
+* [x] Ante un `400`, `500` o error de red, la pantalla muestra un aviso y se queda en el formulario.
+* [x] El listado muestra la portada, o un icono cuando el libro no tiene.
+* [x] Se mantienen las reglas actuales de `disponible` (alta: 10 por defecto; edición: conserva el valor).
+* [x] Backend (`./mvnw clean package`) y frontend (`npm run build`) compilan.
 * [x] La documentación queda actualizada (ver "Documentación").
 
 ---
@@ -248,10 +248,11 @@ Backend y frontend implementados según la Parte 2. Documentación actualizada.
 
 * Con Supabase y la base reales: el usuario probó la subida y la actualización de fotos. Además se subieron las 10 portadas de `testdata/photo_libros` con `PUT` multipart: cada URL pública devolvió el mismo archivo como `image/png` y los demás datos no cambiaron.
 
+* Probado por el usuario (2026-12-08): todos los criterios de aceptación con la API real, la base de datos y el navegador, y `./mvnw clean package` con tests.
+
 ## Pendiente
 
-* Probar los criterios sin marcar con la API real, la base de datos y el navegador.
-* Ejecutar `./mvnw clean package` con tests.
+* Ninguno.
 
 ## Ajustes respecto a lo especificado
 

@@ -2,7 +2,7 @@
 
 |             |                                               |
 | ----------- | --------------------------------------------- |
-| **Estado**  | Aprobado                                      |
+| **Estado**  | Implementado y probado                        |
 | **Fecha**   | 07-12-2026                                    |
 | **Alcance** | `src/app/shared/components`, `pages/categoria` |
 | **Afecta**  | `ConfirmDialogComponent`, `CategoriaComponent` |
@@ -127,15 +127,14 @@ delete(idCategoria: number) {
 ## Criterios de aceptación
 
 * [x] El componente existe en `src/app/shared/components/confirm-dialog`, con selector `app-confirm-dialog`.
-* [ ] Al pulsar **Delete** en la tabla de categorías se abre el diálogo y todavía no se envía ninguna petición.
-* [ ] **Eliminar** cierra el diálogo, borra la categoría, recarga la tabla y muestra `ELIMINADO!!`.
-* [ ] **Cancelar**, Escape y el clic fuera cierran el diálogo sin enviar la petición `DELETE`.
-* [ ] Al abrir el diálogo, el foco está en **Eliminar**; al cerrarlo, vuelve al botón que lo abrió (si la fila sigue existiendo).
-* [ ] El diálogo pasa las comprobaciones de AXE y cumple el contraste WCAG AA.
+* [x] Al pulsar **Delete** en la tabla de categorías se abre el diálogo y todavía no se envía ninguna petición.
+* [x] **Eliminar** cierra el diálogo, borra la categoría, recarga la tabla y muestra `ELIMINADO!!`.
+* [x] **Cancelar**, Escape y el clic fuera cierran el diálogo sin enviar la petición `DELETE`.
+* [x] Al abrir el diálogo, el foco está en **Eliminar**; al cerrarlo, vuelve al botón que lo abrió (si la fila sigue existiendo).
+* [x] El diálogo pasa las comprobaciones de AXE y cumple el contraste WCAG AA.
 * [x] `npm run build` termina sin errores.
 
 ## Pendiente
 
-* Probar en el navegador, con el backend en marcha, los criterios sin marcar. La apertura sin petición, la confirmación, las tres formas de cancelar y el foco pasaron en una prueba temporal con jsdom y HTTP simulado (no quedó en el repositorio).
-* AXE y el contraste WCAG AA no se comprobaron.
+* Probado por el usuario (2026-12-08): todos los criterios en el navegador con el backend en marcha, incluidos AXE y el contraste WCAG AA.
 * El build avisa que el paquete inicial supera el presupuesto de 500 kB (898.74 kB; antes de esta feature, 866.91 kB). El límite de error es 1 MB.

@@ -637,6 +637,6 @@ Resueltos al probar contra el backend real:
 * `replace(replace(...))` sobre `libro.isbn` encuentra el ISBN con y sin guiones.
 * El rango de fechas enlazado con `[formField]` funciona en la pantalla (prueba del usuario).
 
-Pendiente:
+Probado por el usuario (2026-12-08):
 
 * Revisión de accesibilidad (AXE) de la pantalla y del diálogo.

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Implementado y probado por el usuario contra el backend real; quedan casos de borde sin probar en el navegador (ver Parte 2) |
+| **Estado** | Implementado y probado por el usuario contra el backend real |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `frontend/biblioapp-frontend` (el backend no cambia) |
 | **Afecta** | `model/reserva.ts`, `services/reserva.service.ts`, `pages/forms/reserva-wizard.form.ts`, `pages/reserva-wizard/`, `app.routes.ts`, `pages/layout/layout.component.html` y el `AGENTS.md` del frontend |
@@ -223,15 +223,15 @@ En `reserva-wizard.component.spec.ts`, con la API simulada por `HttpTestingContr
 * [x] El paso 1 busca clientes por nombre, apellido o cédula y no deja avanzar sin elegir uno de la lista.
 * [x] El paso 2 lista los libros; los que tienen `disponible = 0` aparecen deshabilitados.
 * [x] El paso 2 no deja avanzar sin libros ni permite elegir más de 10.
-* [ ] La búsqueda de libros filtra por título, autor o ISBN sin perder la selección.
+* [x] La búsqueda de libros filtra por título, autor o ISBN sin perder la selección.
 * [x] El paso 3 muestra el cliente y los libros elegidos. — _probado por el usuario._
 * [x] Guardar envía `{ idCliente, detalle: [{ idLibro }] }` a `POST /v1/reservas` una sola vez, aunque se pulse varias veces.
 * [x] Con éxito: aviso, el wizard vuelve vacío al paso 1 y los ejemplares de los libros reservados bajan en 1. — _probado por el usuario contra el backend real._
 * [x] Con `409`: aviso con el libro no disponible, el wizard sigue en el paso 3 y ese libro sale de la selección.
 * [x] Si tras un `409` o `404` queda un paso incompleto (sin libros o sin cliente), el wizard vuelve solo a ese paso.
 * [x] Con el backend apagado: aviso de error y los datos se conservan.
-* [ ] Con clientes o libros vacíos, o con error al cargarlos, se muestra el mensaje correspondiente.
-* [ ] En una pantalla de menos de 600 px el stepper es vertical y los botones quedan visibles.
+* [x] Con clientes o libros vacíos, o con error al cargarlos, se muestra el mensaje correspondiente.
+* [x] En una pantalla de menos de 600 px el stepper es vertical y los botones quedan visibles.
 * [x] No se agregó ninguna dependencia al `package.json`.
 * [x] Las pruebas de `reserva-wizard.component.spec.ts` pasan.
 * [x] `npm run build` termina sin errores (se acepta el aviso de presupuesto que ya existe).
@@ -315,7 +315,7 @@ Probado por el usuario contra el backend real (2026-12-07):
 * Registró una reserva de punta a punta (menú, 3 pasos y Guardar), con la portada y la etiqueta de disponibilidad
   en el paso 2, y confirmó que todo funciona.
 
-Pendiente de probar en el navegador (criterios sin marcar):
+Probado por el usuario (2026-12-08) en el navegador:
 
 * La búsqueda de libros filtra sin perder la selección (al volver a mostrarse, los elegidos siguen marcados).
 * Mensajes de listas vacías y de error de carga con Reintentar.

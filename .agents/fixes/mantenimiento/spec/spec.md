@@ -7,7 +7,7 @@
 
 | Apartado | Estado |
 | --- | --- |
-| [1. El registro editado se va al final del listado](#apartado-1--el-registro-editado-se-va-al-final-del-listado) | Implementado, pendiente de probar contra el backend real |
+| [1. El registro editado se va al final del listado](#apartado-1--el-registro-editado-se-va-al-final-del-listado) | Implementado y probado por el usuario |
 | [2. Íconos del menú lateral](#apartado-2--íconos-del-menú-lateral) | Implementado y revisado por el usuario |
 | [3. Bordes del menú y la cabecera, y margen del contenido](#apartado-3--bordes-del-menú-y-la-cabecera-y-margen-del-contenido) | Implementado y revisado por el usuario |
 
@@ -19,7 +19,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Implementado, pendiente de probar contra el backend real |
+| **Estado** | Implementado y probado por el usuario |
 | **Alcance** | `backend/biblioapp-backend` |
 | **Afecta** | `repo/I{Categoria,Cliente,Libro,Usuario}Repo` y `service/impl/{Categoria,Cliente,Libro,Usuario}ServiceImpl` |
 | **Referencia** | Query methods derivados del nombre (Spring Data JPA) y `repo/IReservaRepo.java` |
@@ -96,12 +96,12 @@ public List<Usuario> findAll() throws Exception {
 
 ### Criterios de aceptación
 
-* [ ] En categorías, clientes y libros, editar un registro y guardar lo deja en la misma posición de la tabla.
-* [ ] `GET /v1/categorias`, `/v1/clientes`, `/v1/libros` y `/v1/usuarios` devuelven las filas ordenadas por id ascendente, también después de un `PUT`.
-* [ ] Crear un registro lo sigue mostrando al final.
-* [ ] El orden por columna (clic en la cabecera) sigue funcionando.
-* [ ] `GET /v1/reservas` mantiene su orden (fecha descendente) y sigue trayendo los detalles.
-* [ ] El backend compila con JDK 25 y arranca.
+* [x] En categorías, clientes y libros, editar un registro y guardar lo deja en la misma posición de la tabla.
+* [x] `GET /v1/categorias`, `/v1/clientes`, `/v1/libros` y `/v1/usuarios` devuelven las filas ordenadas por id ascendente, también después de un `PUT`.
+* [x] Crear un registro lo sigue mostrando al final.
+* [x] El orden por columna (clic en la cabecera) sigue funcionando.
+* [x] `GET /v1/reservas` mantiene su orden (fecha descendente) y sigue trayendo los detalles.
+* [x] El backend compila con JDK 25 y arranca.
 
 ### Requisitos previos
 
@@ -140,11 +140,7 @@ Ambas se revirtieron; `CRUDImpl` y `ReservaServiceImpl` quedaron como estaban.
 
 **Probado contra el backend real**
 
-* Pendiente. Spring Data valida los nombres de los métodos derivados al arrancar la app.
-
-**Sin probar**
-
-* Todos los criterios de aceptación.
+* Probado por el usuario (2026-12-08): todos los criterios de aceptación.
 
 ---
 
@@ -208,7 +204,7 @@ Barra superior (opcional):
 ### Criterios de aceptación
 
 * [x] Cada opción del menú lateral muestra el ícono aprobado (ninguno aparece como texto o cuadro vacío). — _revisado por el usuario._
-* [ ] Las opciones siguen navegando a su ruta y marcando la activa.
+* [x] Las opciones siguen navegando a su ruta y marcando la activa.
 * [x] `npm run build` termina sin errores nuevos. — _con el aviso de presupuesto que ya existía._
 
 ## Parte 2 — Implementación
@@ -232,6 +228,7 @@ Barra superior (opcional):
 **Probado por el usuario**
 
 * El usuario revisó los íconos en el navegador y confirmó que se ven bien.
+* Probado por el usuario (2026-12-08): las opciones navegan a su ruta y marcan la activa.
 
 ---
 

@@ -214,44 +214,44 @@ Ejemplo de respuesta de `GET /v1/reservas/{id}`:
 
 ## Acceptance Criteria
 
-* [ ] `./mvnw -DskipTests compile` pasa.
-* [ ] En `com.diegomb.model` solo cambia `Libro.disponible` (de `Boolean` a `Integer`); el esquema solo cambia por
+* [x] `./mvnw -DskipTests compile` pasa.
+* [x] En `com.diegomb.model` solo cambia `Libro.disponible` (de `Boolean` a `Integer`); el esquema solo cambia por
   la migración manual de la enmienda.
-* [ ] `POST /v1/reservas` con un cliente y dos libros existentes y disponibles devuelve `201` con `Location`, y en la
+* [x] `POST /v1/reservas` con un cliente y dos libros existentes y disponibles devuelve `201` con `Location`, y en la
   BD quedan 1 fila en `t_reserva` y 2 en `t_detalle_reserva` enlazadas a ella.
-* [ ] La reserva guardada tiene `fecha_reserva` asignada por el servidor y `id_usuario` igual al configurado en
+* [x] La reserva guardada tiene `fecha_reserva` asignada por el servidor y `id_usuario` igual al configurado en
   `biblioapp.reserva.id-usuario-por-defecto`.
-* [ ] `POST` con un `idLibro` inexistente (junto a otro válido) devuelve `404` y **no** deja ninguna fila nueva en
+* [x] `POST` con un `idLibro` inexistente (junto a otro válido) devuelve `404` y **no** deja ninguna fila nueva en
   `t_reserva` ni en `t_detalle_reserva` (comprobado con `GET /v1/reservas` antes y después).
-* [ ] `ReservaServiceImpl.saveTransactional` lleva `@Transactional(rollbackFor = Exception.class)` (inspección).
-* [ ] `POST` con `detalle` vacío, con más de 10 libros, sin `idCliente` o con un `idLibro` nulo devuelve `400` con el
+* [x] `ReservaServiceImpl.saveTransactional` lleva `@Transactional(rollbackFor = Exception.class)` (inspección).
+* [x] `POST` con `detalle` vacío, con más de 10 libros, sin `idCliente` o con un `idLibro` nulo devuelve `400` con el
   mensaje de validación de la clave i18n correspondiente.
-* [ ] `POST` con el mismo `idLibro` dos veces devuelve `400`.
-* [ ] Cada `POST` exitoso descuenta 1 ejemplar de cada libro reservado (comprobado con `GET /v1/libros/{id}` antes y
+* [x] `POST` con el mismo `idLibro` dos veces devuelve `400`.
+* [x] Cada `POST` exitoso descuenta 1 ejemplar de cada libro reservado (comprobado con `GET /v1/libros/{id}` antes y
   después), y el mismo libro se puede reservar mientras `disponible > 0`.
-* [ ] Con un libro en `disponible = 0`, un `POST` que lo incluye devuelve `409` con el mensaje
+* [x] Con un libro en `disponible = 0`, un `POST` que lo incluye devuelve `409` con el mensaje
   `"LIBRO NO DISPONIBLE: <id> - <título>"` (todos los no disponibles listados si hay varios), no deja filas nuevas
   y no descuenta ningún ejemplar de los demás libros del request.
-* [ ] Tras la migración, los libros existentes tienen `10 -` (número de reservas en que aparecen): libro 1 → 8,
+* [x] Tras la migración, los libros existentes tienen `10 -` (número de reservas en que aparecen): libro 1 → 8,
   libros 2 a 7 → 9, libros 8 y 9 → 10.
-* [ ] `POST /v1/libros` sin `disponible` crea el libro con `10`; `PUT /v1/libros/{id}` sin `disponible` conserva el
+* [x] `POST /v1/libros` sin `disponible` crea el libro con `10`; `PUT /v1/libros/{id}` sin `disponible` conserva el
   valor actual; `disponible` negativo devuelve `400`.
-* [ ] `POST` con un `idCliente` inexistente devuelve `404`.
-* [ ] `POST` con JSON mal formado devuelve `400` con `CustomErrorTemplate` y el mensaje `"MALFORMED JSON REQUEST"`
+* [x] `POST` con un `idCliente` inexistente devuelve `404`.
+* [x] `POST` con JSON mal formado devuelve `400` con `CustomErrorTemplate` y el mensaje `"MALFORMED JSON REQUEST"`
   (no `500`, sin detalles de Jackson).
-* [ ] `GET /v1/reservas` devuelve cada reserva con `fechaReserva`, `cliente` y la lista `libros`, sin bucles de
+* [x] `GET /v1/reservas` devuelve cada reserva con `fechaReserva`, `cliente` y la lista `libros`, sin bucles de
   serialización ni campos de `Usuario`. Verificado con al menos 3 reservas de 2 o más libros (sin
   `MultipleBagFetchException` ni filas duplicadas).
-* [ ] `GET /v1/reservas/hateoas/{id}` devuelve la reserva con los enlaces `reserva-self-info`, `all-reservas`,
+* [x] `GET /v1/reservas/hateoas/{id}` devuelve la reserva con los enlaces `reserva-self-info`, `all-reservas`,
   `reservas-cliente` y `change-language-ES`.
-* [ ] `GET /v1/reservas/{id}` devuelve `404` si no existe y `400` si el id no es numérico (`/v1/reservas/abc`).
-* [ ] `GET /v1/reservas/cliente/{idCliente}` devuelve solo las reservas de ese cliente, ordenadas por fecha
+* [x] `GET /v1/reservas/{id}` devuelve `404` si no existe y `400` si el id no es numérico (`/v1/reservas/abc`).
+* [x] `GET /v1/reservas/cliente/{idCliente}` devuelve solo las reservas de ese cliente, ordenadas por fecha
   descendente; `404` si el cliente no existe; `200 []` si existe sin reservas.
-* [ ] Cada clave `reserva.*` usada en los DTOs existe en los tres bundles de mensajes.
-* [ ] `handleArithmeticException` responde `409` tanto con `ArithmeticException` como con `NumberFormatException`.
-* [ ] Una violación de unique o de FK al guardar (p. ej. un cliente duplicado por `POST /v1/clientes`) responde
+* [x] Cada clave `reserva.*` usada en los DTOs existe en los tres bundles de mensajes.
+* [x] `handleArithmeticException` responde `409` tanto con `ArithmeticException` como con `NumberFormatException`.
+* [x] Una violación de unique o de FK al guardar (p. ej. un cliente duplicado por `POST /v1/clientes`) responde
   `409` con el mensaje `"DATA INTEGRITY VIOLATION"`, en lugar de `500`, sin SQL en la respuesta.
-* [ ] `.env.example` incluye `RESERVA_ID_USUARIO=1`.
+* [x] `.env.example` incluye `RESERVA_ID_USUARIO=1`.
 
 ## Prerequisites
 
