@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.titulo {
+  margin: 0 0 8px;
+}
+
+.pestana {
+  padding-top: 16px;
+}
+
+.pestana.libro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.pestana.libro .campo {
+  flex: 1 1 220px;
+}
+
+.campo {
+  width: 100%;
+}
+
+.acciones {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.estado {
+  min-height: 1.5em;
+  margin: 8px 0;
+}
+
+table {
+  width: 100%;
+}
+
+.oculto {
+  display: none;
+}

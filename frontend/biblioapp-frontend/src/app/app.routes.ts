@@ -16,4 +16,10 @@ export const routes: Routes = [
                 (m) => m.ReservaWizardComponent,
             ),
     },
+    // Búsqueda de reservas (opción Search del menú), también con carga diferida
+    {
+        path: 'pages/search',
+        loadComponent: () =>
+            import('./pages/search/search.component').then((m) => m.SearchComponent),
+    },
 ];

@@ -1,0 +1,169 @@
+<h2 class="titulo">Buscar reservas</h2>
+
+<!-- Un solo formulario: Enter en cualquier campo de la pestaña activa lanza Buscar (type="submit") -->
+<form class="buscador" (submit)="buscar($event)">
+  <mat-tab-group
+    [selectedIndex]="$pestana()"
+    (selectedIndexChange)="$pestana.set($event)"
+    mat-stretch-tabs="false"
+    aria-label="Criterio de búsqueda"
+  >
+    <mat-tab label="N.º de reserva">
+      <div class="pestana">
+        <mat-form-field class="campo">
+          <mat-label>N.º de reserva</mat-label>
+          <input matInput type="number" [formField]="searchForm.$form.idReserva" />
+        </mat-form-field>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Cliente">
+      <div class="pestana">
+        @if (clienteStore.$loading()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Cargando clientes" />
+        }
+        @if (clienteStore.$error()) {
+          <div class="aviso" role="alert">
+            <span>No se pudieron cargar los clientes</span>
+            <button mat-stroked-button type="button" (click)="clienteStore.reload()">
+              <mat-icon>refresh</mat-icon>
+              <span>Reintentar</span>
+            </button>
+          </div>
+        } @else {
+          <mat-form-field class="campo">
+            <mat-label>Cliente</mat-label>
+            <input
+              matInput
+              type="text"
+              placeholder="Nombre, apellido o cédula"
+              [value]="$textoCliente()"
+              (input)="onTextoCliente($event)"
+              [matAutocomplete]="auto"
+            />
+            <mat-autocomplete
+              #auto="matAutocomplete"
+              [displayWith]="mostrarCliente"
+              (optionSelected)="onClienteSelected($event)"
+            >
+              @for (cliente of $clientesFiltrados(); track cliente.idCliente) {
+                <mat-option [value]="cliente">{{ mostrarCliente(cliente) }}</mat-option>
+              } @empty {
+                <mat-option disabled>Sin resultados</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Fechas">
+      <div class="pestana">
+        <mat-form-field class="campo">
+          <mat-label>Rango de fechas</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate placeholder="Desde" [formField]="searchForm.$form.fechaInicio" />
+            <input matEndDate placeholder="Hasta" [formField]="searchForm.$form.fechaFin" />
+          </mat-date-range-input>
+          <mat-hint>DD/MM/AAAA – DD/MM/AAAA, ambos días incluidos</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-date-range-picker #picker />
+        </mat-form-field>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Libro">
+      <div class="pestana libro">
+        <mat-form-field class="campo">
+          <mat-label>ISBN</mat-label>
+          <input matInput type="text" [formField]="searchForm.$form.isbn" />
+          <mat-hint>Con o sin guiones</mat-hint>
+        </mat-form-field>
+        <mat-form-field class="campo">
+          <mat-label>Título</mat-label>
+          <input matInput type="text" [formField]="searchForm.$form.titulo" />
+        </mat-form-field>
+        <mat-form-field class="campo">
+          <mat-label>Autor</mat-label>
+          <input matInput type="text" [formField]="searchForm.$form.autor" />
+        </mat-form-field>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <div class="acciones">
+    <button mat-flat-button type="submit" [disabled]="!$puedeBuscar()">
+      <mat-icon>search</mat-icon>
+      <span>Buscar</span>
+    </button>
+    <button mat-stroked-button type="button" (click)="limpiar()">
+      <mat-icon>clear_all</mat-icon>
+      <span>Limpiar</span>
+    </button>
+  </div>
+</form>
+
+@if (searchStore.$loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Buscando reservas" />
+}
+
+<p class="estado" aria-live="polite">
+  @if (!searchStore.$buscado()) {
+    Elige un criterio y pulsa Buscar
+  } @else if (!searchStore.$loading()) {
+    @if (searchStore.$reservaData().length === 0) {
+      No se encontraron reservas
+    } @else {
+      {{ searchStore.$reservaData().length }}
+      {{ searchStore.$reservaData().length === 1 ? 'reserva encontrada' : 'reservas encontradas' }}
+    }
+  }
+</p>
+
+<!-- Siempre en el DOM (se oculta sin filas) para que el paginador y el orden queden conectados -->
+<div class="mat-shadow-2 resultados" [class.oculto]="searchStore.$reservaData().length === 0">
+  <table mat-table [dataSource]="dataSource" matSort aria-label="Reservas encontradas">
+    <ng-container matColumnDef="idReserva">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>N.º</th>
+      <td mat-cell *matCellDef="let row">{{ row.idReserva }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="fechaReserva">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</th>
+      <td mat-cell *matCellDef="let row">{{ row.fechaReserva | date: 'dd/MM/yyyy HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="cliente">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Cliente</th>
+      <td mat-cell *matCellDef="let row">{{ row.cliente }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="libros">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Libros</th>
+      <td mat-cell *matCellDef="let row">{{ row.libros.length }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let row">
+        <button
+          mat-flat-button
+          type="button"
+          (click)="verDetalle(row)"
+          [attr.aria-label]="'Ver detalle de la reserva ' + row.idReserva"
+        >
+          <span>Detalle</span>
+          <mat-icon>visibility</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <mat-paginator
+    [pageSizeOptions]="[5, 10, 25, 100]"
+    aria-label="Seleccionar página de reservas"
+  ></mat-paginator>
+</div>
