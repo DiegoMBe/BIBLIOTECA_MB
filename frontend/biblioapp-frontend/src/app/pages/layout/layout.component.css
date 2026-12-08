@@ -12,6 +12,32 @@
     flex: 1;
 }
 
+/* Cabecera: línea inferior y sombra suave; z-index para que la sombra quede sobre el menú */
+.example-toolbar {
+    position: relative;
+    z-index: 2;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    box-shadow: var(--mat-sys-level1);
+}
+
+/* Menú lateral: línea a la derecha, en el mismo tono que la cabecera.
+   El token en 0 quita el radio que Material 3 pone en las esquinas derechas */
+.example-sidenav {
+    --mat-sidenav-container-shape: 0;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+/* Logo centrado en el menú */
+.example-logo {
+    display: block;
+    margin: 16px auto;
+}
+
+/* Margen interno para que el contenido no quede pegado a los bordes */
+.example-content {
+    padding: 16px 24px;
+}
+
 .example-spacer {
     flex: 1 1 auto;
 }

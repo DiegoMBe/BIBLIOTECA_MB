@@ -18,20 +18,20 @@
 
         <mat-menu #menu="matMenu">
             <button mat-menu-item>
-                <mat-icon>account_box</mat-icon>
+                <mat-icon>account_circle</mat-icon>
                 <span>My account</span>
             </button>
             <button mat-menu-item (click)="sidenav.opened = false" >
-                <mat-icon>exit_to_app</mat-icon>
+                <mat-icon>logout</mat-icon>
                 <span>Logout</span>
             </button>
         </mat-menu>
     </mat-toolbar>
     
     <mat-sidenav-container class="example-sidenav-container">
-        <mat-sidenav #sidenav style="width: 250px" mode="push" >
+        <mat-sidenav #sidenav class="example-sidenav" style="width: 250px" mode="push" >
 
-            <img src="biblioapp.png" width="128" style="margin-left: 20px">
+            <img src="biblioapp.png" width="128" class="example-logo" alt="BiblioApp">
 
            <mat-divider></mat-divider>
             <button class="myButton" [routerLinkActive]="['active']"  mat-menu-item (click)="sidenav.toggle()"
@@ -42,25 +42,25 @@
             <mat-divider></mat-divider>
             <button class="myButton" [routerLinkActive]="['active']"  mat-menu-item (click)="sidenav.toggle()"
                 routerLink="/pages/reserva-wizard" >
-                <mat-icon>view_carousel</mat-icon>
+                <mat-icon>bookmark_add</mat-icon>
                 <span>Registrar Reserva W.</span>
             </button>
             <mat-divider></mat-divider>            
             <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()" 
                 routerLink="/pages/categoria" >
-                <mat-icon>assignment</mat-icon>
+                <mat-icon>category</mat-icon>
                 <span>Categoria</span>
             </button>
             <mat-divider></mat-divider>
             <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
                 routerLink="/pages/libro" >
-                <mat-icon>star_rate</mat-icon>
+                <mat-icon>menu_book</mat-icon>
                 <span>Libro</span>
             </button>
             <mat-divider></mat-divider>
             <button class="myButton" [routerLinkActive]="['active']"  mat-menu-item (click)="sidenav.toggle()"
                 routerLink="/pages/cliente">
-                <mat-icon>accessibility</mat-icon>
+                <mat-icon>group</mat-icon>
                 <span>Cliente</span>
             </button>
             <mat-divider></mat-divider>
@@ -72,7 +72,7 @@
             <mat-divider></mat-divider>
         </mat-sidenav> 
 
-        <mat-sidenav-content>
+        <mat-sidenav-content class="example-content">
             <router-outlet></router-outlet>
         </mat-sidenav-content>
 
