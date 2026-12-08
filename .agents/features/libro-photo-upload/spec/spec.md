@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Estado** | Implementado; pendiente de probar con Supabase real y en el navegador (ver "Avance") |
+| **Estado** | Implementado; subida y actualización de fotos probadas con Supabase real. Faltan otros criterios (ver "Avance") |
 | **Fecha** | 2026-12-07 |
 | **Alcance** | `backend/biblioapp-backend` + `frontend/biblioapp-frontend` |
 | **Afecta** | `LibroController`, `ILibroService`, `LibroServiceImpl`, `ResponseExceptionHandler`, `application.yaml`, `.env.example`, servicio y pantallas de libro del frontend, `README.md` del backend y los `AGENTS.md` |
@@ -123,11 +123,11 @@ Errores (todos con `CustomErrorTemplate`):
 
 ## Criterios de aceptación
 
-* [ ] Crear un libro con archivo guarda el objeto en el bucket y persiste su URL pública en `fotoUrl`.
-* [ ] La URL pública responde con el `Content-Type` de la imagen y se ve en el navegador.
+* [x] Crear un libro con archivo guarda el objeto en el bucket y persiste su URL pública en `fotoUrl`.
+* [x] La URL pública responde con el `Content-Type` de la imagen y se ve en el navegador.
 * [ ] Crear un libro sin archivo funciona y deja `fotoUrl` vacío.
 * [ ] Actualizar un libro sin archivo, reenviando `foto`, conserva la portada.
-* [ ] Actualizar un libro con archivo reemplaza la URL guardada.
+* [x] Actualizar un libro con archivo reemplaza la URL guardada.
 * [ ] `POST` y `PUT` con `application/json` siguen funcionando como antes.
 * [x] Un SVG, un GIF o un archivo de texto renombrado a `.jpg` se rechazan con `400`.
 * [ ] Un archivo mayor de 2 MB se rechaza con `400`, y el navegador recibe ese código (no un error de red).
@@ -246,9 +246,10 @@ Backend y frontend implementados según la Parte 2. Documentación actualizada.
 * API: arnés temporal con el controller, el service y los manejadores reales, **repositorios falsos y Storage simulado** en localhost. Se comprobaron los códigos del contrato, la ruta, las cabeceras y el `Content-Type` de la subida, `disponible`, la conservación y el reemplazo de `foto` y el JSON de siempre. Los criterios marcados `[x]` de rechazo (`400`) y `409` sin subida se comprobaron así.
 * Frontend: `npm run build` y un spec temporal de Vitest (jsdom, HTTP simulado): una sola petición al repetir OK o Enter, avisos ante `400`, `409`, `500` y error de red, validación de tipo y tamaño, y portada o icono en el listado.
 
+* Con Supabase y la base reales: el usuario probó la subida y la actualización de fotos. Además se subieron las 10 portadas de `testdata/photo_libros` con `PUT` multipart: cada URL pública devolvió el mismo archivo como `image/png` y los demás datos no cambiaron.
+
 ## Pendiente
 
-* Cumplir los "Requisitos previos" (bucket `photos` público y variables en el `.env`).
 * Probar los criterios sin marcar con la API real, la base de datos y el navegador.
 * Ejecutar `./mvnw clean package` con tests.
 
